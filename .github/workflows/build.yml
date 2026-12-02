@@ -11,7 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - run: corepack enable
+      # Installs the pnpm pinned in `package.json`'s `packageManager`. Not
+      # corepack, which Node stopped bundling in 25. It has to come before
+      # setup-node, whose pnpm cache asks pnpm where its store is.
+      - uses: pnpm/action-setup@v6
 
       - uses: actions/setup-node@v5
         with:

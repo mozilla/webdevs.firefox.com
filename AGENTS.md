@@ -18,8 +18,13 @@ The build runs before both `astro check` and ESLint, because it generates the
 CSS Module declarations that their type-aware rules read — see
 `lib/css-module-types.ts`. CI is ordered the same way.
 
-pnpm is the package manager and the Node version is pinned in
-`package.json`/`.npmrc` — use `corepack enable` rather than a global pnpm.
+pnpm is the package manager. Its version is pinned in `package.json`, and
+pnpm 10 or later switches to that version itself. Node is pinned twice in
+`package.json`: `devEngines.runtime` is the version pnpm downloads and runs
+scripts with, and `engines.node` is what CI's `setup-node` reads.
+`engineStrict` in `pnpm-workspace.yaml` fails an install if the two
+disagree, so change both together. pnpm 11 and later ignore `.npmrc` for
+anything but auth and registry settings, so neither pin can live there.
 CI runs `pnpm run format:check`, `pnpm run build`, `pnpm run lint` and
 `pnpm run test` on every PR, in that order. It runs them as separate steps
 rather than calling `pnpm check`, because that script is `;`-separated and so
@@ -219,6 +224,18 @@ a property and its override.
   `color-scheme`. Its comment in `astro.config.ts` has the whole story.
   Minified CSS is only in the built site, so a bug here is invisible in
   `pnpm dev`.
+
+## Fetched data
+
+`data/` holds data fetched at the start of each `astro build` and
+`astro dev`, gitignored so it is never stale between commits. `src/` imports
+it as `~/data/…`; `lib/` is for build tooling and `src/` doesn't import it.
+Today that is only BCD's `firefox.json` (`lib/bcd.ts`), which supplies every
+release note's date, URL year and channel label.
+
+A build fails if the fetch does, because the daily deploy is what keeps the
+channel labels current. `USE_STALE_BCD=1` skips the fetch when a copy
+exists, for building offline.
 
 ## Shared components
 

@@ -1,5 +1,7 @@
 # build output
 dist/
+# fetched at build time — see lib/bcd.ts
+data/
 # generated types
 .astro/
 *.module.css.d.ts

@@ -23,7 +23,6 @@ const releaseNotes = defineCollection({
     title: z.string().optional(),
     shortTitle: z.string().optional(),
     version: z.string().optional(),
-    releaseDate: z.date(),
   }),
 });
 

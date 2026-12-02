@@ -1,26 +1,22 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+
+import { BCD_FILE, fetchBcd } from '../bcd.ts';
 
 /**
  * Firefox release dates, from `mdn/browser-compat-data`.
  *
- * The release notes' frontmatter has no date — only prose, in inconsistent
- * forms ("was released on", "shipped on", a comma in the wrong place) and two
- * versions (23 and 25) have no date at all. BCD has a `release_date` for all
- * 161 versions, so it settles what prose parsing cannot.
+ * MDN's release notes have no date in their frontmatter, only prose in
+ * inconsistent forms, and two versions (23 and 25) have no date at all. BCD
+ * has a `release_date` for every version, so it settles which releases are in
+ * scope and the year each cross-link's URL needs.
  *
- * Fetched as the single `browsers/firefox.json` file rather than taken as an
- * npm dependency: the package is 19 MB, all of it compat tables this script
- * never reads, and it would be installed on every CI build and every
- * contributor's machine to supply 99 date strings. The file is 41 KB, and
- * fetching it from the repo mirrors how the content itself is fetched.
+ * The site derives the same years from the same file at build time — see
+ * `lib/bcd.ts` — so the two agree as long as BCD doesn't move a release
+ * across a new year between an import and a build.
  *
- * Refetched on every run, alongside the content itself. Cached on disk beside
- * the content checkout, so `--use-cache` makes a repeated run offline.
+ * Refetched on every run, alongside the content itself; `--use-cache` reuses
+ * the copy in `data/` if there is one.
  */
-
-const BCD_URL =
-  'https://raw.githubusercontent.com/mdn/browser-compat-data/main/browsers/firefox.json';
 
 interface BcdRelease {
   release_date?: string;
@@ -37,27 +33,9 @@ export interface Release {
   year: number;
 }
 
-async function loadFirefoxData(
-  cacheDirectory: string,
-  shouldUseCache: boolean,
-): Promise<BcdFirefox> {
-  const cacheFile = path.join(cacheDirectory, 'bcd-firefox.json');
-
-  if (shouldUseCache && existsSync(cacheFile)) {
-    return JSON.parse(readFileSync(cacheFile, 'utf8')) as BcdFirefox;
-  }
-
-  const response = await fetch(BCD_URL);
-  if (!response.ok) {
-    throw new Error(
-      `fetching ${BCD_URL} failed: ${String(response.status)} ${response.statusText}`,
-    );
-  }
-  const body = await response.text();
-
-  mkdirSync(cacheDirectory, { recursive: true });
-  writeFileSync(cacheFile, body);
-  return JSON.parse(body) as BcdFirefox;
+async function loadFirefoxData(shouldUseCache: boolean): Promise<BcdFirefox> {
+  if (!shouldUseCache || !existsSync(BCD_FILE)) await fetchBcd();
+  return JSON.parse(readFileSync(BCD_FILE, 'utf8')) as BcdFirefox;
 }
 
 /**
@@ -66,10 +44,9 @@ async function loadFirefoxData(
  */
 export async function releasesFrom(
   minVersion: number,
-  cacheDirectory: string,
   shouldUseCache: boolean,
 ): Promise<Release[]> {
-  const data = await loadFirefoxData(cacheDirectory, shouldUseCache);
+  const data = await loadFirefoxData(shouldUseCache);
   const releases = data.browsers?.firefox?.releases;
   if (!releases) {
     throw new Error('no browsers.firefox.releases in BCD data');

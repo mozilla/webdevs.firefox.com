@@ -13,7 +13,7 @@ export default defineConfig([
     // `CLAUDE.md` is a symlink to `AGENTS.md`; lint the file itself, once.
     // `.vrt/` holds the visual regression build and its screenshots — the
     // same generated output as `dist/`, plus Playwright's artifacts.
-    ignores: ['dist/', '.astro/', '.vrt/', 'CLAUDE.md'],
+    ignores: ['dist/', '.astro/', '.vrt/', 'data/', 'CLAUDE.md'],
   },
 
   {

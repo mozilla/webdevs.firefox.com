@@ -8,6 +8,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
 
+import { bcdData } from './lib/bcd.ts';
 import { writeCssModuleTypes } from './lib/css-module-types.ts';
 import { codeTheme } from './lib/markdown/code-theme.ts';
 import { codeWidths } from './lib/markdown/code-widths/plugin.ts';
@@ -20,7 +21,7 @@ import { tableScroll } from './lib/markdown/table-scroll.ts';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://webdevs.firefox.com',
-  integrations: [preact(), mdx()],
+  integrations: [bcdData(), preact(), mdx()],
   build: {
     format: 'preserve',
   },

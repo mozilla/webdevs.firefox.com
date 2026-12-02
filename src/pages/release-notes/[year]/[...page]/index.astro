@@ -28,17 +28,16 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { title, releaseDate } = releaseNote(entry);
+const { title, releaseDate, hasShipped, channel } = releaseNote(entry);
 const { Content, headings } = await render(entry);
 
 /** The h2s are the page's sections, and the numbering matches prose.css. */
 const sections = headings.filter(({ depth }) => depth === 2);
 
-const formattedDate = releaseDate.toLocaleDateString('en-US', {
+const formattedDate = releaseDate.toLocaleString('en-US', {
   year: 'numeric',
   month: 'long',
   day: 'numeric',
-  timeZone: 'UTC',
 });
 ---
 
@@ -46,11 +45,12 @@ const formattedDate = releaseDate.toLocaleDateString('en-US', {
   Release notes always contain code, so preloading is worth it.
 */}
 <ArticleLayout title={title} sections={sections} preloadCodeFont>
-  <ArticleHero slot="hero" tag="Release">
+  <ArticleHero slot="hero" tag={channel}>
     {title}
-    <time slot="byline" datetime={releaseDate.toISOString().slice(0, 10)}>
-      {formattedDate}
-    </time>
+    <Fragment slot="byline">
+      {hasShipped ? 'Released' : 'Ships'}{' '}
+      <time datetime={releaseDate.toString()}>{formattedDate}</time>
+    </Fragment>
   </ArticleHero>
 
   <Content />

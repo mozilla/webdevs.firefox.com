@@ -6,6 +6,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact",
     "paths": {
+      "~/data/*": ["./data/*"],
       "~/*": ["./src/*", "./src/*/index.astro"]
     }
   }

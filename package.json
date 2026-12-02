@@ -2,14 +2,21 @@
   "name": "webdevs.firefox.com",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.3.4",
+  "packageManager": "pnpm@12.25.1",
   "engines": {
-    "node": "24.19.0"
+    "node": "26.14.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.14.0",
+      "onFail": "download"
+    }
   },
   "scripts": {
     "dev": "astro dev --force",
     "lint": "eslint .",
-    "test": "node --test \"lib/**/*.test.ts\" \"tests/visual/**/*.test.ts\"",
+    "test": "node --test \"lib/**/*.test.ts\" \"src/**/*.test.ts\" \"tests/visual/**/*.test.ts\"",
     "vrt": "node tests/visual/runner/docker.ts \"node tests/visual/runner/run.ts\"",
     "vrt:prerelease": "VRT_TIER=prerelease node tests/visual/runner/docker.ts \"node tests/visual/runner/run.ts\"",
     "vrt:accept": "node tests/visual/runner/accept.ts",
