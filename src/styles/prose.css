@@ -57,7 +57,9 @@
   p,
   dl,
   blockquote,
-  figure,
+  /* A titled code block is a figure too, and trimming it would trim its
+     first line of code. */
+  figure:not(.code-block),
   .table-scroll,
   hr,
   footer {
@@ -336,6 +338,36 @@
 
     /* For 'responsive code' container queries */
     container: code / inline-size;
+
+    /* A titled block: the top padding is the space above the title, which
+       matches the space between the title and its rule. */
+    &:has(> figcaption) {
+      padding-block-start: var(--space-20);
+    }
+
+    /*
+     * The title of a ```css title="CSS" block. Its rule runs the full width of
+     * the block, so the caption pulls out through the block's inline padding
+     * and puts it back as its own.
+     *
+     * The rule is the page's own color, so it reads as a cut through the
+     * panel rather than a line drawn on it.
+     */
+    & > figcaption {
+      margin-inline: calc(-1 * var(--panel-inset));
+      margin-block-end: var(--space-16);
+      padding-inline: var(--panel-inset);
+      padding-block-end: var(--space-20);
+      border-block-end: 0.0625rem solid var(--color-background-main);
+      color: var(--color-heading);
+      font-family: var(--font-mozilla-headline);
+      font-size: var(--text-title-xxs);
+      font-weight: 600;
+      line-height: var(--leading-title-xxs);
+      text-box: trim-both cap alphabetic;
+      /* A file path has nowhere to break otherwise. */
+      overflow-wrap: break-word;
+    }
 
     /* Shiki writes the theme's own background onto the pre; the theme sets
        it transparent so this block's background shows through. */

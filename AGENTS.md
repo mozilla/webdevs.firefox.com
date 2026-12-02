@@ -443,6 +443,13 @@ it before Shiki sees them:
 - `// prettier-ignore` works inside a block, and the directive line itself is
   removed before the block reaches the reader.
 
+A ` ```css title="CSS" ` fence gets a caption above the code, read off the
+meta string the same way. A titled block is a `figure` with the title as its
+`figcaption`, not a heading, so it stays out of the document outline. It
+still carries `.code-block`, which is why `prose.css` excludes it from the
+`text-box` trim it gives every other `figure` — trimming the block would trim
+its first line of code.
+
 **Don't promise responsive HTML samples**: Prettier's HTML printer barely
 responds to `printWidth` — it breaks one attribute per line and stops — so
 those blocks dedupe to a single variant. That costs nothing, but it isn't a
@@ -501,6 +508,9 @@ and returning no paths is what drops the page from the build; a static page
 has no equivalent escape hatch. The rest parameter is load-bearing, not
 decorative. `build.format: 'preserve'` renders the single `slug: undefined`
 path at the bare `/test/buttons/`.
+
+`/test/` itself is an index of the specimen pages, gated the same way. It
+lists the directories beside it, so a new page appears there by existing.
 
 `INCLUDE_TEST_PAGES` is declared in `src/env.d.ts`, which `strictest` needs in
 order to read it off `import.meta.env`.

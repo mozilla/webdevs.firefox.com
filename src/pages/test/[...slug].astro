@@ -1,0 +1,65 @@
+---
+import SiteLayout from '~/layouts/SiteLayout.astro';
+import { testPagePaths } from '~/pages/_test/_test-pages';
+
+/**
+ * Index of the specimen pages, at `/test/`.
+ *
+ * The list is read from the directories beside this file rather than written
+ * out, so a new specimen appears here by existing and the index cannot fall
+ * behind. Every test page is a dynamic route in its own directory (see
+ * `_test-pages.ts`), so the directory name is the route.
+ *
+ * Gated like the pages it lists: the index is absent from a production build
+ * along with them. It is not a visual regression target — it shows nothing
+ * the design specifies.
+ */
+export const getStaticPaths = testPagePaths;
+
+const pages = Object.keys(import.meta.glob('./*/*.astro'))
+  .map((file) => file.split('/', 2)[1])
+  .filter((name): name is string => name !== undefined)
+  .toSorted((a, b) => a.localeCompare(b));
+---
+
+<SiteLayout title="Test pages">
+  <div class="wrapper">
+    <h1>Test pages</h1>
+
+    <ul>
+      {pages.map((name) => (
+        <li>
+          <a href={`/test/${name}/`}>{name}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</SiteLayout>
+
+<style>
+  .wrapper {
+    display: grid;
+    gap: var(--space-40);
+    align-content: start;
+    padding-block: var(--space-40);
+  }
+
+  h1 {
+    color: var(--color-heading);
+    font-family: var(--font-mozilla-headline);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-16);
+    align-content: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: var(--color-heading);
+    font-size: var(--text-title-xxs);
+  }
+</style>

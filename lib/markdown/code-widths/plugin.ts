@@ -51,13 +51,15 @@ type Child = NonNullable<Custom['children']>[number];
  *
  * Every block is wrapped in `.code-block` whether it has variants or not, so
  * one set of rules owns the block's background, padding and query container
- * however the block was treated.
+ * however the block was treated. A block with a `title` is a `figure` rather
+ * than a `div`, with the title as its `figcaption` — see `block`.
  */
 export const codeWidths = defineMdastPlugin({
   name: 'code-widths',
 
   async code(node, context) {
-    const { lang, meta, noFormat, width } = parseFence(node);
+    const { lang, meta, noFormat, title, width } = parseFence(node);
+    const block = (children: Child[]): Child => wrap(children, title);
 
     /** The author's language and meta, carrying `value` instead. */
     const fence = (value: string): Child => ({
@@ -144,15 +146,42 @@ function warn(
   );
 }
 
-/** The block wrapper: the query container, and what the CSS hangs off. */
-const block = (children: Child[]): Child => ({
-  type: 'codeBlock',
-  data: { hName: 'div', hProperties: { class: 'code-block' } },
-  children,
-});
+/**
+ * The block wrapper: the query container, and what the CSS hangs off.
+ *
+ * A titled block is a `figure` captioned by its title. The title names the
+ * sample — "CSS", `styles.css`, "Before" — rather than starting a section, so
+ * it is a caption and not a heading: an `h3` would enter the document outline
+ * on every titled sample. The caption comes first, ahead of every variant, so
+ * there is one of it however many layouts the block has.
+ */
+function wrap(children: Child[], title: string | undefined): Child {
+  if (title === undefined) {
+    return {
+      type: 'codeBlock',
+      data: { hName: 'div', hProperties: { class: 'code-block' } },
+      children,
+    };
+  }
+
+  return {
+    type: 'codeBlock',
+    data: { hName: 'figure', hProperties: { class: 'code-block' } },
+    children: [
+      {
+        type: 'codeTitle',
+        data: { hName: 'figcaption' },
+        children: [{ type: 'text', value: title }],
+      },
+      ...children,
+    ],
+  };
+}
 
 const NO_FORMAT = /(?:^|\s)no-format(?=\s|$)/;
 const WIDTH = /(?:^|\s)width=(\d+)(?=\s|$)/;
+/* Either quote, so a title can contain the other one. */
+const TITLE = /(?:^|\s)title=(?:"([^"]*)"|'([^']*)')(?=\s|$)/;
 
 /**
  * The fence's language and meta string, with the authoring escape hatches
@@ -161,8 +190,10 @@ const WIDTH = /(?:^|\s)width=(\d+)(?=\s|$)/;
  * - `no-format` — ship exactly what the author wrote.
  * - `width=80` — one variant at a fixed width, for a sample whose point is a
  *   particular line layout.
+ * - `title="CSS"` — a caption above the code. Single quotes work too, for a
+ *   title containing a double one. An empty title is no title.
  *
- * Both are stripped from the meta this returns, so a Shiki transformer never
+ * All three are stripped from the meta this returns, so a Shiki transformer never
  * sees a directive that was already acted on. Anything else in the meta
  * string is passed through untouched.
  */
@@ -170,16 +201,24 @@ function parseFence(node: Readonly<Code>): {
   lang: string | undefined;
   meta: string | undefined;
   noFormat: boolean;
+  title: string | undefined;
   width: number | undefined;
 } {
   const raw = node.meta ?? '';
   const width = WIDTH.exec(raw)?.[1];
-  const stripped = raw.replace(NO_FORMAT, '').replace(WIDTH, '').trim();
+  const titleMatch = TITLE.exec(raw);
+  const title = (titleMatch?.[1] ?? titleMatch?.[2] ?? '').trim();
+  const stripped = raw
+    .replace(NO_FORMAT, '')
+    .replace(WIDTH, '')
+    .replace(TITLE, '')
+    .trim();
 
   return {
     lang: node.lang ?? undefined,
     meta: stripped === '' ? undefined : stripped,
     noFormat: NO_FORMAT.test(raw),
+    title: title === '' ? undefined : title,
     width: width === undefined ? undefined : Number(width),
   };
 }

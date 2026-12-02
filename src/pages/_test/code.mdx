@@ -29,6 +29,22 @@ three variants.
 ::picker(select) { margin: 0; inset: auto; min-inline-size: anchor-size(self-inline); max-block-size: stretch; position-area: self-block-end span-self-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 ```
 
+## With a title
+
+A `title` in the fence's meta becomes a caption above the code, with one
+caption however many variants the block has. The first block is the design's
+own example; the second is single-quoted and long, so the caption has to wrap
+inside the block at narrow widths.
+
+```css title="CSS"
+::picker(select) { margin: 0; inset: auto; min-inline-size: anchor-size(self-inline); max-block-size: stretch; position-area: self-block-end span-self-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+```
+
+```js title='src/components/very-long-directory-name/select-picker-polyfill.js'
+const el = document.querySelector('#app');
+el.textContent = 'Hello';
+```
+
 ## Does not reflow
 
 Nothing here is longer than the narrowest tier, so the widest-first
