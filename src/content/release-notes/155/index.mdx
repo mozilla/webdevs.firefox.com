@@ -193,3 +193,9 @@ You can find more such features on the [Experimental features](https://developer
 - **`timeline-scope` names are now global by default**: `layout.css.scroll-driven-animations.enabled`
 
   The default behavior of named timeline scoping has been updated to be global. This can be scoped to elements, and their subtree, using the [`timeline-scope`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/timeline-scope) CSS property and the value of either the [`scroll-timeline-name`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-timeline-name) or [`view-timeline-name`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/view-timeline-name) ([Firefox bug 2024012](https://bugzil.la/2024012)).
+
+- **`<script type="speculationrules">`**: `dom.speculation_rules.enabled`
+
+  Enabled in Nightly only, the [Speculation Rules API](https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API) provides a mechanism to improve performance for future navigations by specifying which resources should be prefetched or prerendered based on factors such as user behavior towards links.
+
+  Initial support included [`prefetch`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/speculationrules#prefetch) only, with resources identified by a [`urls`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/speculationrules#urls) list and [`immediate`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/speculationrules#immediate) eagerness. This also includes support for the [`PerformanceResourceTiming.deliveryType`](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming/deliveryType) property's `navigational-prefetch` value. ([Firefox bug 2041381](https://bugzil.la/2041381)).
