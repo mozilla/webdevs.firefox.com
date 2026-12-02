@@ -58,9 +58,10 @@ against — and `pnpm vrt:accept` records one.
 Everything runs in the container, so the pixels do not depend on whose
 machine produced them.
 
-The image is built on first use and reused after that. `node_modules` and
-the pnpm and corepack caches live in named Docker volumes —
-`webdevs-firefox-vrt-node-modules` and `webdevs-firefox-vrt-cache` — so
+The image is built on first use and rebuilt whenever the Dockerfile
+changes. `node_modules`, pnpm's package store and the pinned pnpm itself
+live in named Docker volumes — `webdevs-firefox-vrt-node-modules` and
+`webdevs-firefox-vrt-cache` — so
 the install is paid once rather than on every run, which is 11.6s against
 0.6s. `pnpm install --frozen-lockfile` still runs each time, so neither
 volume can drift from the lockfile; `docker volume rm` one if it is ever

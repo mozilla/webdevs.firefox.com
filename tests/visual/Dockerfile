@@ -88,8 +88,16 @@ RUN arch="$(dpkg --print-architecture)" \
   && mkdir -p /snap/bin \
   && ln -s /opt/firefox/firefox /snap/bin/firefox
 
-# corepack, so the container uses the pnpm version `package.json` pins
-# rather than whatever is globally installed.
-RUN corepack enable
+# Any pnpm will do: it reads `packageManager` from `package.json` and
+# switches to the version pinned there, so the version lives in one place.
+# That is pnpm's own `manage-package-manager-versions` rather than
+# corepack, which Node stopped bundling in 25 — and the base image follows
+# Playwright's choice of Node rather than ours.
+#
+# `PNPM_HOME` is where pnpm keeps the version it switches to. It defaults
+# to `~/.local/share/pnpm`, outside the cache volume `docker.ts` mounts, so
+# the pinned pnpm would otherwise be downloaded again on every run.
+ENV PNPM_HOME=/root/.cache/pnpm-home
+RUN npm install -g pnpm
 
 WORKDIR /work

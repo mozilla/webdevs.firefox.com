@@ -18,8 +18,9 @@
  * anonymous volume from the image, and the image has nothing at a path
  * that only exists inside the bind mount, so it arrived empty every
  * `docker run` — every run reinstalled the whole tree from the registry,
- * and corepack re-downloaded pnpm, before a single screenshot was taken.
- * Measured at 11.6s per run against 0.6s once the volumes persist.
+ * and the pinned pnpm was downloaded again, before a single screenshot
+ * was taken. Measured at 11.6s per run against 0.6s once the volumes
+ * persist.
  *
  * `pnpm install --frozen-lockfile` still runs each time, so a persisted
  * volume cannot drift from the lockfile — it reconciles or it fails. If
@@ -51,7 +52,7 @@ const IMAGE = `${IMAGE_NAME}:${createHash('sha256')
 
 /** Survives `docker run --rm`, so the install is paid once. */
 const MODULES_VOLUME = 'webdevs-firefox-vrt-node-modules';
-/** pnpm's store and corepack's download of pnpm itself. */
+/** pnpm's store, and the pinned pnpm itself via the image's `PNPM_HOME`. */
 const CACHE_VOLUME = 'webdevs-firefox-vrt-cache';
 /** Inside {@link CACHE_VOLUME}, so a cold install has the tarballs. */
 const STORE_DIRECTORY = '/root/.cache/pnpm-store';
