@@ -101,8 +101,11 @@ baseline folder. When a diff appears, compare the two.
          webkit        26.6
 ```
 
-Rebuild the image to pick up newer browsers — `docker rmi
-webdevs-firefox-vrt:local` and let the next run rebuild it.
+The image is tagged with a hash of the Dockerfile, so editing it — bumping
+the Playwright base image alongside `@playwright/test`, say — rebuilds it on
+the next run and removes the old one. To pick up newer browsers without an
+edit, `docker image rm $(docker image ls -q webdevs-firefox-vrt)` and let the
+next run rebuild it.
 
 Two things worth knowing:
 

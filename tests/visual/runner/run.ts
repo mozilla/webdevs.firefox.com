@@ -36,10 +36,10 @@ import {
 } from './config.ts';
 import { browserVersions, formatVersions, writeVersions } from './versions.ts';
 
-/** Runs a command, inheriting stdio, and resolves with its exit code. */
-const run = (command: string, arguments_: string[]): Promise<number> =>
+/** Runs `npx`, inheriting stdio, and resolves with its exit code. */
+const npx = (arguments_: string[]): Promise<number> =>
   new Promise((resolve, reject) => {
-    const child = spawn(command, arguments_, {
+    const child = spawn('npx', arguments_, {
       cwd: repoRoot,
       stdio: 'inherit',
       /* The suite screenshots the specimen pages, which are gated behind
@@ -68,7 +68,7 @@ await Promise.all([
 ]);
 
 console.log('[vrt] building site with specimen pages');
-const built = await run('npx', ['astro', 'build']);
+const built = await npx(['astro', 'build']);
 if (built !== 0) exit(built);
 
 const hash = await readBaselineReference(which);
@@ -95,7 +95,7 @@ console.log(`[vrt] ${which} browsers:`);
 console.log(formatVersions(versions));
 
 console.log(`[vrt] running ${which} browsers`);
-const code = await run('npx', [
+const code = await npx([
   'playwright',
   'test',
   '--config',

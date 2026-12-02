@@ -43,12 +43,11 @@ import {
   repoRoot,
   storage,
   tier,
-  type Tier,
 } from './config.ts';
 import { browsersInTier } from './browsers.ts';
 import { readVersions } from './versions.ts';
 import { targets, targetSchemes, targetWidths } from '../targets.ts';
-import { hashBytes, type Storage } from './storage.ts';
+import { hashBytes } from './storage.ts';
 
 /** Every file under `directory`, as keys relative to it with `/`
     separators. */
@@ -76,29 +75,6 @@ const walk = async (directory: string): Promise<string[]> => {
 const which = tier();
 const currentDirectory = currentDirectoryFor(which);
 const prefix = baselinePrefixFor(which);
-
-/**
- * Writes the browser versions the run used into the baseline folder.
- *
- * In the folder rather than the committed hash file, because it describes
- * the images and travels with them — and because a browser release should
- * not by itself dirty the working tree.
- */
-const recordVersions = async (
-  store: Storage,
-  prefix: string,
-  hash: string,
-  which: Tier,
-): Promise<void> => {
-  const versions = await readVersions(which);
-  if (versions === undefined) return;
-
-  await store.put(
-    `${prefix}/${hash}/versions.json`,
-    Buffer.from(`${JSON.stringify(versions, undefined, 2)}\n`),
-    'application/json',
-  );
-};
 
 /** The shots the run produced, keyed by their name in the baseline. */
 const collectShots = async (): Promise<Map<string, Buffer>> => {
@@ -173,6 +149,24 @@ const hash = baselineHash(entries);
 
 const store = storage();
 
+/**
+ * Writes the browser versions the run used into the baseline folder.
+ *
+ * In the folder rather than the committed hash file, because it describes
+ * the images and travels with them — and because a browser release should
+ * not by itself dirty the working tree.
+ */
+const recordVersions = async (): Promise<void> => {
+  const versions = await readVersions(which);
+  if (versions === undefined) return;
+
+  await store.put(
+    `${prefix}/${hash}/versions.json`,
+    Buffer.from(`${JSON.stringify(versions, undefined, 2)}\n`),
+    'application/json',
+  );
+};
+
 /** Every object under a baseline folder, keyed by name, hash as the value. */
 const listFolder = async (folder: string): Promise<Map<string, string>> => {
   const objects = await store.list(folder);
@@ -204,7 +198,7 @@ if (hash === previous && hasEveryShot) {
    * version recording existed has none at all. Backfill rather than exit,
    * so every live baseline can say what rendered it.
    */
-  await recordVersions(store, prefix, hash, which);
+  await recordVersions();
   console.log(`[vrt] baseline ${hash} is already current — nothing changed`);
   exit(0);
 }
@@ -278,7 +272,7 @@ const removed = stale.length;
  * describes the images and travels with them — and because a version
  * string changing should not by itself dirty the working tree.
  */
-await recordVersions(store, prefix, hash, which);
+await recordVersions();
 
 /* Last, and only now: every image object is in place, so the reference can
    safely point at the folder. */

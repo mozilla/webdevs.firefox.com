@@ -18,7 +18,7 @@ import { defineMdastPlugin } from 'satteri';
  * The spacing the flag used to imply is set in CSS instead, which is where the
  * rest of the prose spacing already lives.
  *
- * `setProperty` rather than returning an edited copy: nodes are read-only, and
+ * `setField` rather than returning an edited copy: nodes are read-only, and
  * a spread copy of one is not cheap. Satteri's nodes are stubs over a Rust
  * arena whose fields are getters, so `{ ...node }` materializes the whole
  * subtree and the returned tree is re-encoded child by child — where a
@@ -34,10 +34,10 @@ export const looseBlocks = defineMdastPlugin({
      `listItem` reaches items of nested lists too, which the `list` visitor
      sees as separate lists of their own. */
   list: (node, context) => {
-    context.setProperty(node, 'spread', true);
+    context.setField(node, 'spread', true);
   },
   listItem: (node, context) => {
-    context.setProperty(node, 'spread', true);
+    context.setField(node, 'spread', true);
   },
 
   /* A description's content is already a paragraph in the AST — `spread` is
@@ -46,6 +46,6 @@ export const looseBlocks = defineMdastPlugin({
      `descriptionList` holds terms as well as descriptions, and a term is never
      wrapped. */
   descriptionDetails: (node, context) => {
-    context.setProperty(node, 'spread', true);
+    context.setField(node, 'spread', true);
   },
 });

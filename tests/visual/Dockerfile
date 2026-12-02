@@ -21,7 +21,7 @@
 # Playwright's release cadence and would drift from real stable, which is
 # exactly why the Firefox in the matrix is the real one below rather than
 # the bundled build.
-FROM mcr.microsoft.com/playwright:v1.63.0-noble
+FROM mcr.microsoft.com/playwright:v1.65.1-noble
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 

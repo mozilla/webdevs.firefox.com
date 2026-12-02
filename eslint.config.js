@@ -37,11 +37,8 @@ export default defineConfig([
       'unicorn/filename-case': 'off',
       // Single-line JSDoc comments are idiomatic here.
       'unicorn/single-line-block-comment-style': 'off',
-      // `Props` is the interface name the Astro compiler looks for.
-      'unicorn/name-replacements': [
-        'error',
-        { replacements: { props: false } },
-      ],
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
+      'unicorn/name-replacements': 'off',
     },
   },
 

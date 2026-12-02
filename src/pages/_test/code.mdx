@@ -87,10 +87,12 @@ const c = 3;
 
 ## A fragment Prettier cannot parse
 
-Illustrative code that isn't a complete program. Prettier throws, the block
-ships as authored, and the build log gets a warning naming the file.
+Illustrative code that isn't a complete program. Prettier would throw on it,
+which ships the block as authored but logs a warning naming the file.
+`no-format` declares it a fragment on purpose, so it ships the same way
+without the warning.
 
-```js
+```js no-format
 if (entry.isIntersecting) {
   // …
 ```

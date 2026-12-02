@@ -49,7 +49,7 @@ const Button: FunctionComponent<Props> = ({
   size = 'medium',
   style = 'filled',
   href,
-  type,
+  type = 'button',
   disabled,
   class: className,
   children,
@@ -79,12 +79,7 @@ const Button: FunctionComponent<Props> = ({
   }
 
   return (
-    <button
-      class={classes}
-      type={type ?? 'button'}
-      disabled={disabled}
-      {...rest}
-    >
+    <button class={classes} type={type} disabled={disabled} {...rest}>
       {children}
     </button>
   );

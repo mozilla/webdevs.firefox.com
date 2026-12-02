@@ -26,11 +26,28 @@
  * one is ever wedged, `docker volume rm` it and the next run rebuilds it.
  */
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { argv, env, exit, stdout } from 'node:process';
 
 import { repoRoot } from './config.ts';
 
-const IMAGE = 'webdevs-firefox-vrt:local';
+const DOCKERFILE = 'tests/visual/Dockerfile';
+const IMAGE_NAME = 'webdevs-firefox-vrt';
+
+/**
+ * Tagged with a hash of the Dockerfile, so editing it means a new image.
+ *
+ * A fixed tag was only built when missing, so bumping the Playwright base
+ * image alongside `@playwright/test` kept running the old image — whose
+ * browser builds the new client cannot find. The Dockerfile copies nothing
+ * in, so it is the image's whole input and hashing it alone is enough.
+ */
+const IMAGE = `${IMAGE_NAME}:${createHash('sha256')
+  .update(await readFile(path.join(repoRoot, DOCKERFILE)))
+  .digest('hex')
+  .slice(0, 12)}`;
 
 /** Survives `docker run --rm`, so the install is paid once. */
 const MODULES_VOLUME = 'webdevs-firefox-vrt-node-modules';
@@ -89,17 +106,43 @@ const hasImage = async (): Promise<boolean> =>
 
 const command = argv.slice(2);
 
+/**
+ * Removes the images older Dockerfiles built. Each is a few gigabytes of
+ * browsers, and nothing would otherwise collect them. Best effort: an
+ * image a container still holds is left for next time.
+ */
+const removeStaleImages = async (): Promise<void> => {
+  const listed = await new Promise<string>((resolve, reject) => {
+    const child = spawn(
+      'docker',
+      ['image', 'ls', IMAGE_NAME, '--format', '{{.Repository}}:{{.Tag}}'],
+      { stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+    let output = '';
+    child.stdout.on('data', (chunk: Buffer) => (output += chunk.toString()));
+    child.on('error', reject);
+    child.on('close', () => {
+      resolve(output);
+    });
+  });
+  const stale = listed
+    .split('\n')
+    .filter((image) => image !== '' && image !== IMAGE);
+  if (stale.length > 0) await docker(['image', 'rm', ...stale], 'ignore');
+};
+
 if (!(await hasImage())) {
-  stdout.write(`[vrt] building ${IMAGE} — first run only\n`);
+  stdout.write(`[vrt] building ${IMAGE} — the Dockerfile is new or changed\n`);
   const built = await docker([
     'build',
     '-f',
-    'tests/visual/Dockerfile',
+    DOCKERFILE,
     '-t',
     IMAGE,
     'tests/visual',
   ]);
   if (built !== 0) exit(built);
+  await removeStaleImages();
 }
 
 const install = `pnpm install --frozen-lockfile --store-dir ${STORE_DIRECTORY}`;

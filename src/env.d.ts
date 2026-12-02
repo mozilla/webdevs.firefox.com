@@ -7,9 +7,6 @@
  * configuration. Declaring it here keeps `import.meta.env` and leaves the
  * variable statically replaced by Vite.
  */
-/* `src/env.d.ts` is the filename Astro's docs prescribe for this, so the
-   rule's suggested `environment.d.ts` would put it somewhere nobody looks. */
-/* eslint-disable-next-line unicorn/name-replacements -- see above */
 interface ImportMetaEnv {
   /**
    * Set to include the specimen pages under `src/pages/_test/` in a build.

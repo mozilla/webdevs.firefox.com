@@ -449,7 +449,7 @@ unstaged change for you to review and commit. It never commits on your behalf.
 
 ### Docker
 
-Base image `mcr.microsoft.com/playwright:v1.63.0-noble`, **pinned by digest**,
+Base image `mcr.microsoft.com/playwright:v1.65.1-noble`, **pinned by digest**,
 extended with Google Chrome stable, Chrome Beta and a Firefox Beta tarball at
 `/opt/firefox-beta`. Built once and pushed to GHCR so contributors pull rather
 than build; CI pulls the same digest.
