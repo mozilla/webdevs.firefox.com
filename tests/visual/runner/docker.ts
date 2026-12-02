@@ -146,7 +146,15 @@ if (!(await hasImage())) {
   await removeStaleImages();
 }
 
-const install = `pnpm install --frozen-lockfile --store-dir ${STORE_DIRECTORY}`;
+/*
+ * The install puts the Node pinned in `devEngines.runtime` at
+ * `node_modules/.bin/node`, and `PATH` puts it ahead of the image's own,
+ * which follows Playwright's choice of version rather than ours. Without
+ * that, the command runs on the image's Node, and `npx` refuses to start
+ * when the two differ: npm reads `devEngines` too, but treats
+ * `onFail: 'download'` as a failure rather than fetching anything.
+ */
+const install = `pnpm install --frozen-lockfile --store-dir ${STORE_DIRECTORY} && export PATH="/work/node_modules/.bin:$PATH"`;
 
 /*
  * `--ipc=host` because Chromium's default 64MB /dev/shm makes it crash on
