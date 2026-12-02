@@ -566,8 +566,11 @@ Three things bind from outside `tests/visual/`:
   watcher.** The last one matters in practice: a run writes thousands of
   trace artifacts, and without it `pnpm dev` logs a `[watch]` line for each.
 - **Screenshots are re-compressed with `sharp` before storage** —
-  losslessly, the same pixels roughly 30% smaller. `sharp` is already a
-  dependency here, so this costs nothing but the encode. They stay PNG
+  losslessly, the same pixels 20–30% smaller. `sharp` is already a
+  dependency here, so this costs nothing but the encode. Keep the explicit
+  `palette: false`: without it, `effort`, `quality`, `colours` or `dither`
+  quietly switch on palette quantization, which is lossy and once made
+  freshly accepted baselines fail. They stay PNG
   deliberately: a smaller format like JPEG XL would save more, but
   Playwright picks its image comparator from the file extension and
   implements only PNG and JPEG, so anything else means decoding both sides

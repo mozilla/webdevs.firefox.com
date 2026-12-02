@@ -260,15 +260,23 @@ Unfortunately the formatter messes up nested definition lists & multiple paragra
   </div>
 </dl>
 
-A term with two descriptions, and two terms sharing one description:
+A term with two descriptions, and two terms sharing one description (there's no way to do this with pure markdown currently):
 
-fetch
-: Starts the process of fetching a resource from the network.
-: Returns a promise that resolves to a `Response`.
+<dl>
+  <dt>fetch</dt>
+  <dd>
+    Starts the process of fetching a resource from the network.
+  </dd>
+  <dd>
+    Returns a promise that resolves to a `Response`.
+  </dd>
 
-setTimeout
-clearTimeout
-: A pair of terms that share a single description.
+  <dt>setTimeout</dt>
+  <dt>clearTimeout</dt>
+  <dd>
+    A pair of terms that share a single description.
+  </dd>
+</dl>
 
 ## Blockquotes
 

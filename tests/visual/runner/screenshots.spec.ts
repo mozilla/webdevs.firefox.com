@@ -93,19 +93,32 @@ for (const target of targets) {
           /*
            * Re-compress before storing. The browsers optimize for capture
            * speed rather than size, and `zlib` level 9 over the same pixels
-           * takes roughly 30% off — most of it from the tall `fullPage`
-           * shots, which are the ones that dominate a baseline.
+           * takes 20–30% off — most of it from the tall `fullPage` shots,
+           * which are the ones that dominate a baseline.
            *
-           * This is lossless by construction: `sharp` re-encodes the
-           * decoded pixels and PNG's filter-and-deflate has no lossy mode,
-           * so only the encoding changes. Keeping the format is the point —
+           * `palette: false` is load-bearing even though it is the default.
+           * In sharp, passing `effort`, `quality`, `colours` or `dither`
+           * quietly switches on palette mode, which quantizes to 256 colors
+           * — lossy, and it once made baselines fail straight after being
+           * accepted: the palette is chosen from the whole image, so a few
+           * changed pixels anywhere shift colors across the entire page. An
+           * explicit `palette` always wins over that, and with it false
+           * those options are ignored, so a later tweak cannot bring
+           * quantization back. Palette output is about half the size, but
+           * it changes the pixels being compared. `adaptiveFiltering` is
+           * lossless but made shots larger than the raw capture, so it is
+           * left off.
+           *
+           * Without a palette, `sharp` re-encodes the decoded pixels and
+           * PNG's filter-and-deflate has no lossy mode, so only the
+           * encoding changes. Keeping the format is the point —
            * a smaller format like JPEG XL would save more, but Playwright
            * picks its comparator from the file extension and implements
            * only PNG and JPEG, so anything else means decoding both sides
            * by hand and giving up the report's Diff and Slider views.
            */
           const stored = await sharp(shot)
-            .png({ compressionLevel: 9, effort: 10 })
+            .png({ compressionLevel: 9, palette: false })
             .toBuffer();
 
           const file = path.join(currentDirectory, key);

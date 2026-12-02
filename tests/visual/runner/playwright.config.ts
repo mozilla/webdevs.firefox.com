@@ -56,6 +56,37 @@ const projects: Project[] = browsers
       /* Pinned so any date the site renders is stable. */
       locale: 'en-GB',
       timezoneId: 'UTC',
+      ...(browser === 'firefox' && {
+        launchOptions: {
+          firefoxUserPrefs: {
+            /*
+             * Firefox's overlay scrollbars fade in when an element becomes
+             * scrollable and fade out again after a delay, so a
+             * horizontally scrolling code block or table was captured at
+             * whatever opacity the bar had reached — the same bar, in the
+             * same place, failing on alpha alone. Both prefs are needed to
+             * pin it fully visible:
+             *
+             * - `always-visible` only cancels the timer that starts the
+             *   fade-out (`ScrollbarActivity::StartFadeTimer`).
+             * - The fade-in is a CSS `opacity` transition in Firefox's own
+             *   `scrollbars.css`, whose duration is
+             *   `env(-moz-overlay-scrollbar-fade-duration)` — this pref.
+             *   Playwright's `animations: 'disabled'` cannot reach it,
+             *   because the scrollbar is browser-internal content. With
+             *   `always-visible` alone the bar still raced on the way in.
+             *
+             * Pinning rather than hiding: a scrollbar appearing under a
+             * block is the overflow regression this suite should catch, and
+             * overlay bars take no space, so layout is what a user gets.
+             * The README's "What is not stabilized" records why hiding
+             * scrollbars was removed.
+             */
+            'layout.testing.overlay-scrollbars.always-visible': true,
+            'ui.scrollbarFadeDuration': 0,
+          },
+        },
+      }),
     },
   }));
 

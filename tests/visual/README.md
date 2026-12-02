@@ -156,11 +156,23 @@ layouts beat one page using a stand-in.
 
 ## What is not stabilized
 
-Nothing, and there is no VRT build either — `pnpm vrt` runs
+Nothing in the page, and there is no VRT build either — `pnpm vrt` runs
 `INCLUDE_TEST_PAGES=1 astro build` and screenshots `dist/`. A second Astro
 config existed to add stabilization and an `outDir`; once the stabilization
 was gone the `outDir` was the only thing left, and sharing `dist/` between
 a production build and a test-pages build is already how this repo works.
+
+The one exception is a pair of browser prefs, not a page change: Firefox
+runs with `layout.testing.overlay-scrollbars.always-visible` and
+`ui.scrollbarFadeDuration: 0`, set in `runner/playwright.config.ts`. Its
+overlay scrollbars fade in when an element becomes scrollable and fade out
+after a delay, so the bar under a horizontally scrolling code block or table
+was captured at whatever opacity it had reached, and 375px `code` and
+`prose` shots failed on alpha alone. The first pref stops only the fade-out;
+the fade-in is a transition in Firefox's own scrollbar stylesheet, which
+`animations: 'disabled'` cannot reach, and the second makes it instant.
+Together they pin the bar fully visible rather than hiding it, so the
+screenshot still shows what a user gets, overflow included.
 
 Three things were tried and removed, each because measurement contradicted
 the reason for having it:
