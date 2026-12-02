@@ -526,6 +526,25 @@
     text-align: start;
     caption-side: bottom;
 
+    /*
+     * Start-trimmed only. Trimming the end shrinks the caption to its last
+     * baseline, but the line box still reaches the descenders and
+     * half-leading below it, and inside `.table-scroll` that spill is
+     * scrollable overflow — `overflow-x: auto` makes the y axis `auto` too,
+     * so it showed a vertical scrollbar. The start trim is safe, because its
+     * spill points upward, which never scrolls. The cost is a few pixels
+     * more than the design's gap below a captioned table.
+     *
+     * The trim is set on the caption rather than left to `p`, so a caption
+     * MDX wrapped in a paragraph and one written as bare text come out the
+     * same.
+     */
+    text-box: trim-start cap alphabetic;
+
+    & > p {
+      text-box: none;
+    }
+
     /* Replace with margin-trim later */
     & > :first-child {
       margin-block-start: 0;
