@@ -41,7 +41,9 @@ const hasAttribution = Astro.slots.has('name');
   <slot />
   {hasAttribution && (
     <footer>
-      <slot name="name" />
+      <span class="name">
+        <slot name="name" />
+      </span>
       {Astro.slots.has('role') && (
         <cite>
           <slot name="role" />
@@ -85,6 +87,9 @@ const hasAttribution = Astro.slots.has('name');
       font-stretch: condensed;
       line-height: var(--leading-title-lg);
       letter-spacing: var(--tracking-title-lg);
+      /* Trimmed like the quote, so with both at the same offset the mark's
+         top lines up with the first line's cap height. */
+      text-box: trim-both cap alphabetic;
     }
 
     & :global(p) {
@@ -95,9 +100,15 @@ const hasAttribution = Astro.slots.has('name');
       line-height: 1.25;
     }
 
-    /* A quote can hold several paragraphs; they group tighter than the prose
-       blocks around the quote do. `prose.css` sets this for a blockquote's
-       children, but it cannot see inside this component's subtree. */
+    /* A quote can hold several paragraphs, and the attribution follows them;
+       they group tighter than the prose blocks around the quote do. The
+       margins `prose.css` gives a `p` and a `footer` have to go entirely:
+       the padding keeps them from collapsing into the blockquote's own, so
+       they would add 40 at each end on top of it. */
+    & :global(> *) {
+      margin-block: 0;
+    }
+
     & :global(> :not(:first-child)) {
       margin-block-start: var(--space-30);
     }
@@ -105,14 +116,21 @@ const hasAttribution = Astro.slots.has('name');
 
   /* Attribution: name in semibold, role beneath it in body color. */
   footer {
+    display: grid;
+    gap: var(--space-8);
     color: var(--color-heading);
     font-size: var(--text-body-xs);
     font-weight: 600;
     line-height: var(--leading-body);
 
+    /* Each line is trimmed on its own, so the 8 between them is the gap from
+       one baseline to the next cap height, as in Figma. */
+    & .name,
     & cite {
-      display: block;
-      margin-block-start: var(--space-8);
+      text-box: trim-both cap alphabetic;
+    }
+
+    & cite {
       color: var(--color-text);
       font-weight: 400;
       font-style: normal;
