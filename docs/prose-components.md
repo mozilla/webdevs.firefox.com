@@ -1,7 +1,8 @@
 # Prose components
 
-What you can use in an MDX article. Every example is rendered on
-`/test/prose/` or `/test/code/` when running `pnpm dev`.
+What you can use in an MDX article. Every example is rendered on `/test/prose/` or `/test/code/` when running `pnpm dev`.
+
+Don't hard-wrap: write each paragraph or list item on one line and let your editor wrap it. `pnpm format` unwraps any that are.
 
 ## Plain markdown
 
@@ -17,22 +18,15 @@ These are fully styled; just write the markdown.
 - Blockquotes (see [Blockquote](#blockquote)).
 - Code blocks (see [Code blocks](#code-blocks)).
 - Horizontal rules, `---`.
-- Inline HTML with no markdown syntax, such as `<abbr>`, `<kbd>`, `<sub>`
-  and `<sup>`. Write a key combination as
-  `<kbd><kbd>Ctrl</kbd>+<kbd>C</kbd></kbd>`; only the inner keys are drawn.
+- Inline HTML with no markdown syntax, such as `<abbr>`, `<kbd>`, `<sub>` and `<sup>`. Write a key combination as `<kbd><kbd>Ctrl</kbd>+<kbd>C</kbd></kbd>`; only the inner keys are drawn.
 
 ## HTML inside MDX
 
-- **Leave text bare inside an element or component.** Text spread over
-  several lines becomes a paragraph on its own, so a `<p>` of yours would
-  nest inside it, which is invalid.
-- **Don't start a line of a paragraph with an inline tag.** Prettier splits
-  it off into a block of its own. Rewrap the line so a word comes first.
+- **Leave text bare inside an element or component.** Text on its own line inside an element becomes a paragraph on its own, so a `<p>` of yours would nest inside it, which is invalid.
 
 ## Tables
 
-A markdown table scrolls sideways if it is too wide. Write HTML instead when
-you need:
+A markdown table scrolls sideways if it is too wide. Write HTML instead when you need:
 
 - A `<caption>`, which is shown below the table in smaller text.
 - Row headers, as `<th scope="row">`.
@@ -42,17 +36,17 @@ An HTML table scrolls the same way; don't add a wrapper.
 
 ## Definition lists
 
-Write a term on one line and its description on the next, starting `: `:
+Write the term, a blank line, then its description starting `: `:
 
 ```md
 xCoord
+
 : The pixel along the horizontal axis.
 ```
 
-Write the `<dl>` as HTML when a description has several paragraphs or a
-nested list, a term has several `<dd>`s, or several `<dt>`s share one.
-Prettier mangles the markdown forms of these. You don't need a `<div>`
-around each group; it is added for you.
+The blank line is required. Without it, `pnpm format` joins the term and description into one paragraph, because Prettier doesn't know definition lists.
+
+Write the `<dl>` as HTML when a description has several paragraphs or a nested list, a term has several `<dd>`s, or several `<dt>`s share one. Prettier mangles the markdown forms of these. You don't need a `<div>` around each group; it is added for you.
 
 ```mdx
 <dl>
@@ -87,8 +81,7 @@ Leave the quote text bare; don't wrap it in `<p>`.
 
 ## Note
 
-A panel with a heading. `type` is `note` (the default), `warning` or `info`.
-The body is markdown.
+A panel with a heading. `type` is `note` (the default), `warning` or `info`. The body is markdown.
 
 ```mdx
 import Note from '~/components/Note';
@@ -98,9 +91,7 @@ import Note from '~/components/Note';
 
 ## Breakout
 
-Lets a figure or video run wider than the text, up to the full width of the
-article panel. Use it only at the top level of an article, not inside a list
-or table.
+Lets a figure or video run wider than the text, up to the full width of the article panel. Use it only at the top level of an article, not inside a list or table.
 
 ```mdx
 import Breakout from '~/components/Breakout';
@@ -112,8 +103,7 @@ import Breakout from '~/components/Breakout';
 
 ## Code blocks
 
-A fenced block with a language reflows to fit the reader's screen. Options go
-after the language:
+A fenced block with a language reflows to fit the reader's screen. Options go after the language:
 
 | Fence                  | Effect                             |
 | ---------------------- | ---------------------------------- |
@@ -121,5 +111,4 @@ after the language:
 | ` ```js no-format `    | Ships the code exactly as written. |
 | ` ```js width=80 `     | Formats once, at that line length. |
 
-A comment like `// prettier-ignore` inside a block keeps the next statement as
-written. The comment itself is removed from the output.
+A comment like `// prettier-ignore` inside a block keeps the next statement as written. The comment itself is removed from the output.

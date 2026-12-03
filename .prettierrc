@@ -3,6 +3,12 @@
   "plugins": ["prettier-plugin-astro"],
   "overrides": [
     {
+      "files": ["*.md", "*.mdx"],
+      "options": {
+        "proseWrap": "never"
+      }
+    },
+    {
       "files": "*.astro",
       "options": {
         "parser": "astro"

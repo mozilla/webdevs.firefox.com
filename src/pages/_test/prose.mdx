@@ -6,20 +6,13 @@ import Blockquote from '~/components/Blockquote';
 import Breakout from '~/components/Breakout';
 import Note from '~/components/Note';
 
-This page exercises every block and inline construct the prose styles cover,
-so a change to `prose.css` can be checked against all of them at once. The
-elements and their content follow Figma's "Components" frame (node
-`42:2023`), which is the design's own specimen sheet.
+This page exercises every block and inline construct the prose styles cover, so a change to `prose.css` can be checked against all of them at once. The elements and their content follow Figma's "Components" frame (node `42:2023`), which is the design's own specimen sheet.
 
-It opens with two paragraphs in a row, because the space between them is a
-different measurement from the space below a heading, and only adjacent
-paragraphs show it.
+It opens with two paragraphs in a row, because the space between them is a different measurement from the space below a heading, and only adjacent paragraphs show it.
 
 ## Headings
 
-The section heading above is an `h2`, which the stylesheet numbers in CSS —
-this is the first, so it reads `// 01`. The counter comes from document
-order, so adding a section anywhere renumbers the rest.
+The section heading above is an `h2`, which the stylesheet numbers in CSS — this is the first, so it reads `// 01`. The counter comes from document order, so adding a section anywhere renumbers the rest.
 
 ### Third-level heading
 
@@ -27,66 +20,36 @@ An `h3` is the heading family at `title-xs`, with no rule or counter.
 
 #### Fourth-level heading
 
-`h4` is the same size as body text and distinguished by family and weight
-alone. It shares its treatment with definition-list terms and table headers.
+`h4` is the same size as body text and distinguished by family and weight alone. It shares its treatment with definition-list terms and table headers.
 
 ##### Fifth-level heading
 
 ###### Sixth-level heading
 
-`h5` and `h6` both fall back to the `h4` treatment, since the design stops
-at four levels. They appear here so that a future change to any of them is
-visible rather than silent.
+`h5` and `h6` both fall back to the `h4` treatment, since the design stops at four levels. They appear here so that a future change to any of them is visible rather than silent.
 
 ## Lists
 
-An unordered list, whose markers are drawn as circles rather than font
-glyphs. Every item here runs to several lines, because a marker's alignment
-against the first line and the indent of the lines below it are the two
-things most easily got wrong, and a one-line item shows neither:
+An unordered list, whose markers are drawn as circles rather than font glyphs. Every item here runs to several lines, because a marker's alignment against the first line and the indent of the lines below it are the two things most easily got wrong, and a one-line item shows neither:
 
-- A first item long enough to wrap over three or four lines at the prose
-  column's full width, which is what shows whether the bullet sits level with
-  the cap height of the first line rather than with its ascender, and whether
-  the continuation lines hang clear of the marker column instead of tucking
-  back underneath it.
-- A second item, also several lines long, so the spacing between two
-  multi-line items can be compared against the spacing between two short
-  ones — they should be the same, and a leading bug in the marker's
-  positioning tends to show up as a difference here.
-- A third item with a nested list, whose markers are outlined rather than
-  filled:
-  - A nested item that also wraps over several lines, so the nested bullet's
-    alignment and the nested continuation indent can be read at the same
-    time. The nested marker column is the one most likely to drift, since it
-    inherits the outer list's indent as well as its own.
+- A first item long enough to wrap over three or four lines at the prose column's full width, which is what shows whether the bullet sits level with the cap height of the first line rather than with its ascender, and whether the continuation lines hang clear of the marker column instead of tucking back underneath it.
+- A second item, also several lines long, so the spacing between two multi-line items can be compared against the spacing between two short ones — they should be the same, and a leading bug in the marker's positioning tends to show up as a difference here.
+- A third item with a nested list, whose markers are outlined rather than filled:
+  - A nested item that also wraps over several lines, so the nested bullet's alignment and the nested continuation indent can be read at the same time. The nested marker column is the one most likely to drift, since it inherits the outer list's indent as well as its own.
   - Another nested item, short.
-    - A third-level item, which reuses the nested treatment and is written
-      long enough to wrap so the third level's indent is visible too.
-- A fourth item, after the nesting closes, long enough to wrap so the return
-  to the outer indent is unambiguous.
+    - A third-level item, which reuses the nested treatment and is written long enough to wrap so the third level's indent is visible too.
+- A fourth item, after the nesting closes, long enough to wrap so the return to the outer indent is unambiguous.
 
-An ordered list, numbered `01`, `02` at the top level and `a`, `b` below. The
-numbers sit in a wider column than the bullets, so the wrapped lines have a
-different indent to check:
+An ordered list, numbered `01`, `02` at the top level and `a`, `b` below. The numbers sit in a wider column than the bullets, so the wrapped lines have a different indent to check:
 
-1. A first item long enough to wrap over several lines, which shows whether
-   the continuation lines align with the item's text rather than with the
-   number hanging to its left.
-2. A second item, also multi-line, so that consecutive wrapped items can be
-   compared. Two-digit numbers are worth reaching as well, since the counter
-   is `decimal-leading-zero` and `10` onwards is a character wider than `01`.
+1. A first item long enough to wrap over several lines, which shows whether the continuation lines align with the item's text rather than with the number hanging to its left.
+2. A second item, also multi-line, so that consecutive wrapped items can be compared. Two-digit numbers are worth reaching as well, since the counter is `decimal-leading-zero` and `10` onwards is a character wider than `01`.
 3. A third item with a nested ordered list:
-   1. A nested item that wraps over several lines, switching to lower-alpha
-      markers, so the nested number column's width and the wrapped indent
-      beneath it are both legible.
-   2. Another nested item, written long enough to wrap as well, because the
-      second item is where an off-by-one in the marker column would first
-      become obvious.
+   1. A nested item that wraps over several lines, switching to lower-alpha markers, so the nested number column's width and the wrapped indent beneath it are both legible.
+   2. Another nested item, written long enough to wrap as well, because the second item is where an off-by-one in the marker column would first become obvious.
 4. A fourth item, long enough to wrap, closing the list at the outer indent.
 
-A longer ordered list, which reaches the two-digit numbers where the marker
-column has to accommodate a wider counter:
+A longer ordered list, which reaches the two-digit numbers where the marker column has to accommodate a wider counter:
 
 1. The first of eleven.
 2. The second.
@@ -97,15 +60,10 @@ column has to accommodate a wider counter:
 7. The seventh.
 8. The eighth.
 9. The ninth.
-10. The tenth, where the counter becomes two digits and the text should stay
-    aligned with the items above rather than shifting right.
-11. The eleventh, long enough to wrap so the two-digit marker's continuation
-    indent is visible.
+10. The tenth, where the counter becomes two digits and the text should stay aligned with the items above rather than shifting right.
+11. The eleventh, long enough to wrap so the two-digit marker's continuation indent is visible.
 
-An ordered list with `start`, which works because the markers are real list
-markers rather than a hand-rolled counter. Written as JSX rather than
-markdown, so it bypasses the parser and `loose-blocks.ts` cannot reach it — the
-paragraphs are explicit here to match what markdown produces:
+An ordered list with `start`, which works because the markers are real list markers rather than a hand-rolled counter. Written as JSX rather than markdown, so it bypasses the parser and `loose-blocks.ts` cannot reach it — the paragraphs are explicit here to match what markdown produces:
 
 <ol start="8">
   <li>
@@ -116,39 +74,27 @@ paragraphs are explicit here to match what markdown produces:
   </li>
 </ol>
 
-A list item containing more than one paragraph, which sits at the tighter
-spacing that groups a single thought rather than the wider spacing that
-separates items:
+A list item containing more than one paragraph, which sits at the tighter spacing that groups a single thought rather than the wider spacing that separates items:
 
-- An item whose first paragraph introduces something and is long enough to
-  wrap, so the paragraph spacing inside an item can be told apart from the
-  wrapped-line spacing within a paragraph.
+- An item whose first paragraph introduces something and is long enough to wrap, so the paragraph spacing inside an item can be told apart from the wrapped-line spacing within a paragraph.
 
-  A second paragraph inside the same item, also long enough to wrap. It
-  should align with the first paragraph's text, not with the marker, and the
-  gap above it should be visibly tighter than the gap between two items.
+  A second paragraph inside the same item, also long enough to wrap. It should align with the first paragraph's text, not with the marker, and the gap above it should be visibly tighter than the gap between two items.
 
-  A third paragraph, to confirm the spacing is consistent between successive
-  paragraphs in an item rather than only applying to the second.
+  A third paragraph, to confirm the spacing is consistent between successive paragraphs in an item rather than only applying to the second.
 
-- A following item, which establishes the wider inter-item spacing that the
-  paragraph spacing above is meant to contrast with.
+- A following item, which establishes the wider inter-item spacing that the paragraph spacing above is meant to contrast with.
 
-The same in an ordered list, where the multi-paragraph item has to clear the
-wider number column:
+The same in an ordered list, where the multi-paragraph item has to clear the wider number column:
 
 1. An item whose first paragraph is long enough to wrap over several lines.
 
-   A second paragraph inside the same numbered item, which should align with
-   the first paragraph's text rather than with the number.
+   A second paragraph inside the same numbered item, which should align with the first paragraph's text rather than with the number.
 
 2. A following numbered item.
 
-A list item containing a nested list after a paragraph, which is the shape a
-list of options with explanations usually takes:
+A list item containing a nested list after a paragraph, which is the shape a list of options with explanations usually takes:
 
-- An item that introduces a nested list in a paragraph long enough to wrap
-  over more than one line:
+- An item that introduces a nested list in a paragraph long enough to wrap over more than one line:
 
   - A nested item beneath the paragraph, long enough to wrap.
   - Another nested item.
@@ -157,85 +103,49 @@ list of options with explanations usually takes:
 
 ## Links
 
-A paragraph with an [internal link](/release-notes/2026/158/) and an
-[external link](https://developer.mozilla.org/), which carries the external
-marker. A [link to this site's own host](https://webdevs.firefox.com/) is
-treated as internal and gets no marker, and an
-[anchor on this page](#tables) is internal too.
+A paragraph with an [internal link](/release-notes/2026/158/) and an [external link](https://developer.mozilla.org/), which carries the external marker. A [link to this site's own host](https://webdevs.firefox.com/) is treated as internal and gets no marker, and an [anchor on this page](#tables) is internal too.
 
-Inline code can be a link on its own: the
-[`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal)
-interface, which is code, a link and external all at once, so the marker has
-to sit outside the code's background rather than inside it. An
-[`internal code link`](/release-notes/2026/158/) has code and link styling
-but no marker.
+Inline code can be a link on its own: the [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) interface, which is code, a link and external all at once, so the marker has to sit outside the code's background rather than inside it. An [`internal code link`](/release-notes/2026/158/) has code and link styling but no marker.
 
 ## Inline elements
 
-A paragraph with inline `code`, **bold text**, _italic text_, **_bold
-italic_**, a `code` span immediately followed by punctuation, and a longer
-`document.querySelector('#some-very-long-selector-name')` that may need to
-wrap. Also <abbr title="Cascading Style Sheets">CSS</abbr> as an
-abbreviation, ~~struck-through text~~, and <kbd>Ctrl</kbd> + <kbd>C</kbd> as
-keyboard keys.
+A paragraph with inline `code`, **bold text**, _italic text_, **_bold italic_**, a `code` span immediately followed by punctuation, and a longer `document.querySelector('#some-very-long-selector-name')` that may need to wrap. Also <abbr title="Cascading Style Sheets">CSS</abbr> as an abbreviation, ~~struck-through text~~, and <kbd>Ctrl</kbd> + <kbd>C</kbd> as keyboard keys.
 
-Subscripts and superscripts must not disturb the leading, so they are set
-here in a paragraph long enough to wrap over several lines with the marked-up
-line in the middle of it. The lines above and below are what make a shift
-visible: a raised or lowered glyph that still counts towards its line box
-adds a few pixels to that line alone, which reads as a gap opening up mid
-paragraph. So — water is H<sub>2</sub>O and a square is x<sup>2</sup>, both
-sitting on this line, and the baseline spacing either side of it should be
-indistinguishable from the spacing between any other two lines in the
-paragraph. Here is further text to carry the paragraph past the marked-up
-line so there is something beneath it to compare against.
+Subscripts and superscripts must not disturb the leading, so they are set here in a paragraph long enough to wrap over several lines with the marked-up line in the middle of it. The lines above and below are what make a shift visible: a raised or lowered glyph that still counts towards its line box adds a few pixels to that line alone, which reads as a gap opening up mid paragraph. So — water is H<sub>2</sub>O and a square is x<sup>2</sup>, both sitting on this line, and the baseline spacing either side of it should be indistinguishable from the spacing between any other two lines in the paragraph. Here is further text to carry the paragraph past the marked-up line so there is something beneath it to compare against.
 
-Several in one line, including a nested case where a superscript sits inside
-another: C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, e = mc<sup>2</sup>,
-2<sup>32</sup> − 1, and x<sup>n<sup>2</sup></sup>.
+Several in one line, including a nested case where a superscript sits inside another: C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, e = mc<sup>2</sup>, 2<sup>32</sup> − 1, and x<sup>n<sup>2</sup></sup>.
 
-Running prose has enough leading that the browser's own sub and sup styles
-would not disturb it. The tighter `--leading-body` contexts are where they
-would, so the table below puts them in cells: the row holding them should be
-exactly as tall as the rows that don't.
+Running prose has enough leading that the browser's own sub and sup styles would not disturb it. The tighter `--leading-body` contexts are where they would, so the table below puts them in cells: the row holding them should be exactly as tall as the rows that don't.
 
-| Formula                                  | Name       | Note                       |
-| ---------------------------------------- | ---------- | -------------------------- |
-| C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> | Glucose    | Subscripts in a cell.      |
-| 2<sup>32</sup> − 1                       | Max uint32 | A superscript in a cell.   |
-| H<sub>2</sub>O and x<sup>2</sup>         | Both       | Both in one cell.          |
-| Plain text with no markup                | Control    | For comparing row heights. |
+| Formula | Name | Note |
+| --- | --- | --- |
+| C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> | Glucose | Subscripts in a cell. |
+| 2<sup>32</sup> − 1 | Max uint32 | A superscript in a cell. |
+| H<sub>2</sub>O and x<sup>2</sup> | Both | Both in one cell. |
+| Plain text with no markup | Control | For comparing row heights. |
 
 ### Keyboard keys
 
-Single keys, like <kbd>Esc</kbd>, <kbd>Enter</kbd> and <kbd>⌘</kbd>, sit in
-running text without opening up the lines around them. A combination is a
-`kbd` of `kbd`s, as the HTML spec suggests, and only the inner keys are drawn:
-to open the Web Console, press <kbd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></kbd>,
-or on macOS press <kbd><kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>K</kbd></kbd>.
-Keys next to inline `code` should line up with it: pressing <kbd>Tab</kbd>
-moves focus to the next `tabindex` element.
+Single keys, like <kbd>Esc</kbd>, <kbd>Enter</kbd> and <kbd>⌘</kbd>, sit in running text without opening up the lines around them. A combination is a `kbd` of `kbd`s, as the HTML spec suggests, and only the inner keys are drawn: to open the Web Console, press <kbd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></kbd>, or on macOS press <kbd><kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>K</kbd></kbd>. Keys next to inline `code` should line up with it: pressing <kbd>Tab</kbd> moves focus to the next `tabindex` element.
 
-The same in table cells, whose tighter leading is where a key would most
-easily push a row taller:
+The same in table cells, whose tighter leading is where a key would most easily push a row taller:
 
-| Shortcut                                                 | Action                |
-| -------------------------------------------------------- | --------------------- |
+| Shortcut | Action |
+| --- | --- |
 | <kbd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd></kbd> | Toggle the Inspector. |
-| <kbd>F12</kbd>                                           | Toggle DevTools.      |
+| <kbd>F12</kbd> | Toggle DevTools. |
 
 ## Definition lists
 
-A definition list, whose terms reuse the heading treatment and whose
-descriptions sit in a second column, per node `42:2054`:
+A definition list, whose terms reuse the heading treatment and whose descriptions sit in a second column, per node `42:2054`:
 
 xCoord
-: The pixel along the horizontal axis of the element that you want displayed
-in the upper left.
+
+: The pixel along the horizontal axis of the element that you want displayed in the upper left.
 
 yCoord
-: The pixel along the vertical axis of the element that you want displayed in
-the upper left.
+
+: The pixel along the vertical axis of the element that you want displayed in the upper left.
 
 Unfortunately the formatter messes up nested definition lists & multiple paragraphs, so you need to go semi-manual:
 
@@ -298,14 +208,9 @@ A term with two descriptions, and two terms sharing one description (there's no 
 
 ## Blockquotes
 
-Markdown's `>` syntax renders as the `Blockquote` component, so the two
-quotes at the foot of this section and the two explicit calls below it are the
-same component and should be indistinguishable apart from the attribution.
-That is the point of the mapping: the component is what authored markdown
-renders as rather than an alternative to it.
+Markdown's `>` syntax renders as the `Blockquote` component, so the two quotes at the foot of this section and the two explicit calls below it are the same component and should be indistinguishable apart from the attribution. That is the point of the mapping: the component is what authored markdown renders as rather than an alternative to it.
 
-An attribution is the one part markdown cannot express, so it needs the
-explicit form:
+An attribution is the one part markdown cannot express, so it needs the explicit form:
 
 <Blockquote>
   A quotation, set in the heading family with a large purple quote mark
@@ -331,8 +236,7 @@ A quote containing more than one block:
 
 > A first paragraph inside the quote.
 >
-> A second paragraph, which sits at the tighter spacing that groups the two
-> into one thought.
+> A second paragraph, which sits at the tighter spacing that groups the two into one thought.
 
 ## Tables
 
@@ -370,19 +274,17 @@ A quote containing more than one block:
   </tbody>
 </table>
 
-A table written as markdown, which is the form an author is most likely to
-use, and wide enough to need horizontal scrolling inside the text column:
+A table written as markdown, which is the form an author is most likely to use, and wide enough to need horizontal scrolling inside the text column:
 
-| Feature            | Chrome | Firefox | Safari | Notes                             |
-| ------------------ | ------ | ------- | ------ | --------------------------------- |
-| `text-box-trim`    | 133    | 140     | 18.2   | Shipped across all three engines. |
-| `interpolate-size` | 129    | No      | No     | Behind a preference in Firefox.   |
-| `@scope`           | 118    | 146     | 17.4   | Used by this very stylesheet.     |
+| Feature | Chrome | Firefox | Safari | Notes |
+| --- | --- | --- | --- | --- |
+| `text-box-trim` | 133 | 140 | 18.2 | Shipped across all three engines. |
+| `interpolate-size` | 129 | No | No | Behind a preference in Firefox. |
+| `@scope` | 118 | 146 | 17.4 | Used by this very stylesheet. |
 
 ## Code
 
-A fenced code block, which sets its own background and padding so the inline
-treatment does not double up:
+A fenced code block, which sets its own background and padding so the inline treatment does not double up:
 
 ```css
 ::picker(select) {
@@ -398,8 +300,7 @@ treatment does not double up:
 }
 ```
 
-A code block with a long line that has to scroll rather than widen the text
-column:
+A code block with a long line that has to scroll rather than widen the text column:
 
 ```js
 const observer = new IntersectionObserver(
@@ -417,9 +318,7 @@ A code block with no language, and one that is a single short line:
 $ pnpm dev
 ```
 
-A block inside a list item, which keeps its padding rather than hanging it
-outside the column — only a block at the top level of the prose pulls out, and
-one indented by a list has nothing to align with if it does:
+A block inside a list item, which keeps its padding rather than hanging it outside the column — only a block at the top level of the prose pulls out, and one indented by a list has nothing to align with if it does:
 
 - An item introducing the block below.
 
@@ -444,9 +343,7 @@ one indented by a list has nothing to align with if it does:
 - A first item inside the panel.
 - A second item.
 
-And inline `code`, plus a fenced block, which stays within the panel's padding
-rather than hanging outside it — the note is a box in the column, not the
-column itself:
+And inline `code`, plus a fenced block, which stays within the panel's padding rather than hanging outside it — the note is a box in the column, not the column itself:
 
 ```js
 document.startViewTransition(() => update(data));
@@ -462,8 +359,7 @@ And an [external link](https://developer.mozilla.org/).
 
 ## Rules and figures
 
-A thematic break, which is the last block-level element the stylesheet
-covers:
+A thematic break, which is the last block-level element the stylesheet covers:
 
 ---
 
@@ -471,10 +367,7 @@ Hello!
 
 ## Breakouts
 
-A breakout escapes the prose column out to the full width of the card, for
-media the design runs wider than the text. The placeholder below fills that
-width at every viewport, and at desktop widths it reaches across the contents
-list to the card's far edge.
+A breakout escapes the prose column out to the full width of the card, for media the design runs wider than the text. The placeholder below fills that width at every viewport, and at desktop widths it reaches across the contents list to the card's far edge.
 
 <Breakout>
   <svg
@@ -489,10 +382,7 @@ list to the card's far edge.
   />
 </Breakout>
 
-Content inside keeps its own width rather than being stretched to fill, so an
-image with less to show than the card is wide stays its own size and centers.
-This one is capped below the card's width and above the column's, which is
-the case neither the column nor a full-bleed treatment covers.
+Content inside keeps its own width rather than being stretched to fill, so an image with less to show than the card is wide stays its own size and centers. This one is capped below the card's width and above the column's, which is the case neither the column nor a full-bleed treatment covers.
 
 <Breakout>
   <svg

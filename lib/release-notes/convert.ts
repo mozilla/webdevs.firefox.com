@@ -165,6 +165,11 @@ export function convertBody(body: string, options: ConvertOptions): Converted {
           out.splice(termIndex, 0, '');
         }
       }
+      // A blank line between the term and its definition too. Sätteri reads
+      // the pair the same either way, but Prettier has no definition lists:
+      // with `proseWrap: "never"` it reads a term and the `:` line after it as
+      // one paragraph and joins them. Separated, each is a block of its own.
+      out.push('');
       line = `: ${definition[2] ?? ''}`;
     }
 
