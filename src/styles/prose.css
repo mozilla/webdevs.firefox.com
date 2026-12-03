@@ -339,25 +339,21 @@
     /* For 'responsive code' container queries */
     container: code / inline-size;
 
-    /* A titled block: the top padding is the space above the title, which
-       matches the space between the title and its rule. */
-    &:has(> figcaption) {
-      padding-block-start: var(--space-20);
-    }
-
     /*
      * The title of a ```css title="CSS" block. Its rule runs the full width of
      * the block, so the caption pulls out through the block's inline padding
-     * and puts it back as its own.
+     * and puts it back as its own. It does the same through the top padding,
+     * so the space around the title is the caption's alone — the negative
+     * margin has to match the block's `padding-block-start` above.
      *
      * The rule is the page's own color, so it reads as a cut through the
      * panel rather than a line drawn on it.
      */
     & > figcaption {
       margin-inline: calc(-1 * var(--panel-inset));
-      margin-block-end: var(--space-16);
+      margin-block: calc(-1 * var(--space-16)) var(--space-16);
       padding-inline: var(--panel-inset);
-      padding-block-end: var(--space-20);
+      padding-block: var(--space-20);
       border-block-end: 0.0625rem solid var(--color-background-main);
       color: var(--color-heading);
       font-family: var(--font-mozilla-headline);
