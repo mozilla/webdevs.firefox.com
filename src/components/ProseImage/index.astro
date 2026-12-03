@@ -1,0 +1,61 @@
+---
+/**
+ * What a markdown image renders as: Astro's `<Image>`, sized at half the
+ * file's pixel dimensions, so every local image is treated as a 2x asset.
+ *
+ * The content column is 696 wide, and the authoring advice is to supply
+ * images at twice the size they display, so an author writes
+ * `![alt](./fox.avif)` and gets a sharp image on a high-density display
+ * without stating a size. A small image is then small on the page too,
+ * rather than drawn at its full pixel width. The image service is
+ * passthrough, so the halved `width` and `height` are attributes only — the
+ * file is never resampled.
+ *
+ * Mapped onto markdown's image syntax in `lib/markdown/prose-components.ts`.
+ * MDX looks up `components.img` both for the images Astro processes and for
+ * the ones it leaves alone, so `src` arrives in two shapes:
+ *
+ * - `ImageMetadata`, for a path relative to the MDX file. This is the case
+ *   that is halved.
+ * - A string, for a remote URL or a path into `public/`. Neither has
+ *   dimensions to halve, so it renders as Astro would have rendered it:
+ *   through `<Image>` when Astro asked for its size to be inferred, as a
+ *   plain `<img>` otherwise.
+ *
+ * An `<img>` written as JSX is not markdown, so MDX never maps it here; it
+ * renders exactly as written.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = Omit<HTMLAttributes<'img'>, 'src' | 'alt'> & {
+  src: ImageMetadata | string;
+  alt?: string | undefined;
+  inferSize?: boolean | undefined;
+};
+
+/* `width` and `height` are kept out of the spread: markdown never sets them,
+   and the plain `<img>` is the only branch that should pass them on. */
+const { src, alt = '', inferSize, width, height, ...attrs } = Astro.props;
+---
+
+{typeof src !== 'string' && (
+  <Image
+    src={src}
+    alt={alt}
+    width={Math.round(src.width / 2)}
+    height={Math.round(src.height / 2)}
+    {...attrs}
+  />
+)}
+{
+  /* A remote image Astro was asked to measure goes through `<Image>` as it
+     would have. */
+  typeof src === 'string' && inferSize && (
+    <Image src={src} alt={alt} inferSize {...attrs} />
+  )
+}
+{typeof src === 'string' && !inferSize && (
+  <img src={src} alt={alt} width={width} height={height} {...attrs} />
+)}

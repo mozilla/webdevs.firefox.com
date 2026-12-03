@@ -340,13 +340,40 @@
   }
 
   /*
+   * Square once the element meets the sides of the panel, where rounded
+   * corners would show the page through them: a breakout, a top-level code
+   * block pulled out to the edge, or anything wide enough once the panel goes
+   * full-bleed. `--panel-width` is the panel's width, or the viewport's
+   * outside one.
+   *
+   * The horizontal radius is the switch. A percentage there is of the
+   * element's own width, so the difference from the panel is either nothing
+   * or a clear gap, and multiplying it up snaps the clamp to one end or the
+   * other. A corner with either radius at zero is square, which is what lets
+   * the vertical one stay a plain length — a percentage there would be of the
+   * height.
+   *
+   * The slack is for subpixel rounding inside the panel. Outside one, a
+   * classic scrollbar is counted by `100vw` and unreachable, so a flush
+   * element there stays rounded; only `ArticleLayout` renders prose today.
+   */
+  img,
+  .code-block {
+    border-radius: clamp(
+        0rem,
+        (var(--panel-width) - 100% - 0.125rem) * 9999,
+        0.75rem
+      ) /
+      0.75rem;
+  }
+
+  /*
    * Code blocks
    */
   .code-block {
     /* Inline padding from the token the panel's own side padding uses, which
        is what the pull-out below cancels. */
     padding: var(--space-16) var(--panel-inset);
-    border-radius: 0.75rem;
     background-color: var(--color-background-spot);
     color: var(--color-code-text);
     /* Stated here so ch units work in container queries */
@@ -456,18 +483,6 @@
     --pull: min(var(--panel-inset), var(--column-side));
 
     margin-inline: calc(-1 * var(--pull));
-
-    /*
-     * Square once the block is flush, where a radius would leave the page
-     * showing through the corners. What is left over is the room it could not
-     * use: the offer it did not spend, plus the padding it could not hang
-     * outside. Both are zero only when it took everything there was and still
-     * wanted more.
-     */
-    border-radius: min(
-      0.75rem,
-      calc(var(--column-side) - var(--pull) + var(--panel-inset) - var(--pull))
-    );
   }
 
   /*
@@ -591,13 +606,44 @@
     & > p {
       text-box: none;
     }
+  }
 
-    /* Replace with margin-trim later */
-    & > :first-child {
-      margin-block-start: 0;
+  /*
+   * Images. The reset already makes them block and caps them at the column,
+   * their block margin is with the other blocks' above, and their radius is
+   * shared with code blocks below.
+   */
+  img {
+    margin: 0 auto;
+  }
+
+  /*
+   * A captioned image. Markdown wraps an image in a paragraph even inside a
+   * figure, and that paragraph's block margin would outweigh the caption's
+   * 16 — a figure's own margin already spaces it from its siblings.
+   *
+   * The figure shrinks to its image and centers, so a caption under an image
+   * narrower than the column starts where the image does rather than at the
+   * column's edge. `contain: inline-size` keeps the caption's own text out of
+   * that measurement — otherwise a long caption would widen the figure to the
+   * column — and it then wraps to whatever width the image gave it.
+   */
+  figure:not(.code-block) {
+    inline-size: fit-content;
+    margin-inline: auto;
+
+    & > p:has(> img:only-child),
+    & img {
+      margin-block: 0;
     }
-    & > :last-child {
-      margin-block-end: 0;
+
+    & > figcaption {
+      contain: inline-size;
+      margin-block-start: var(--space-16);
+      color: var(--color-text);
+      font-size: var(--text-body-xs);
+      line-height: var(--leading-body);
+      text-box: trim-both cap alphabetic;
     }
   }
 

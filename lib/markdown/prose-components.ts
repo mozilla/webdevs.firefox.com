@@ -57,6 +57,7 @@
  */
 const MAPPED_COMPONENTS: Record<string, string> = {
   blockquote: '~/components/Blockquote',
+  img: '~/components/ProseImage',
 };
 
 /** Prefix for the generated bindings. Long enough not to collide with a name

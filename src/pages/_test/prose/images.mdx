@@ -1,0 +1,127 @@
+---
+title: Images
+description: Images at content width, with and without a caption.
+---
+
+## Without a caption
+
+A markdown image with a path relative to the MDX file. Its `width` and `height` are filled in at half the file's, so it is sharp on high-density displays.
+
+```mdx example
+![A fox, curled up, asleep in the grass](./_imgs/fox-content-width.avif)
+```
+
+## With a caption
+
+Wrap the image in a `figure` and put the caption in a `figcaption` after it.
+
+```mdx example
+<figure>
+  ![A fox, curled up, asleep in the grass](./_imgs/fox-content-width.avif)
+
+  <figcaption>Caption is here. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis.</figcaption>
+</figure>
+```
+
+## Full-content images
+
+The maximum content width of images is 696px, so a lazy way to make an image work for these sizes is to make it 1392px wide. In almost all cases, AVIF is the best format. Use [Squoosh](https://squoosh.app/) to compress images. For AVIF, quality 50 is usually sufficient, but you can go lower with your own judgement.
+
+## Smaller images
+
+Every markdown image displays at half its pixel width and height, so supply images at twice the size you want them shown, to optimize for high-density displays.
+
+```mdx example
+![A fox, curled up, asleep in the grass](./_imgs/fox-small.avif)
+```
+
+## Manual images
+
+If the defaults don't work for you, you can manually create the image. This also lets you use `<picture>`.
+
+```mdx example
+import foxSmall from './_imgs/fox-small.avif';
+
+<p>
+  <img
+    src={foxSmall.src}
+    width={foxSmall.width}
+    height={foxSmall.height}
+    loading="lazy"
+    decoding="async"
+    alt="A fox, curled up, asleep in the grass"
+  />
+</p>
+```
+
+## Breakout
+
+Images combine well with `<Breakout>`.
+
+When you do this, because of the range of widths, it's a good idea to use `srcset`. Because this is MDX, you can embed JavaScript to dynamically generate the `srcset`.
+
+Once an image meets the card's sides, as this one does at every width, its corners go square. Every other image on this page keeps its rounded corners, because none of them reach the edges.
+
+```mdx example
+import Breakout from '~/components/Breakout';
+
+export const foxes = Object.values(
+  import.meta.glob('./_imgs/fox-breakout/*.avif', {
+    eager: true,
+    import: 'default',
+  }),
+).sort((a, b) => a.width - b.width);
+export const largestFox = foxes.at(-1);
+
+<Breakout>
+  <img
+    srcset={foxes.map((fox) => `${fox.src} ${fox.width}w`).join(', ')}
+    sizes="auto"
+    width={largestFox.width / 2}
+    height={largestFox.height / 2}
+    loading="lazy"
+    decoding="async"
+    alt="A fox, curled up, asleep in the grass"
+  />
+</Breakout>
+```
+
+## Breakouts with captions
+
+A caption under a breakout image is inset from the card's edge and kept to a readable width.
+
+```mdx example
+export const foxesWithCaption = Object.values(
+  import.meta.glob('./_imgs/fox-breakout/*.avif', {
+    eager: true,
+    import: 'default',
+  }),
+).sort((a, b) => a.width - b.width);
+export const largestFoxWithCaption = foxesWithCaption.at(-1);
+
+<Breakout>
+  <figure>
+    <img
+      srcset={foxesWithCaption.map((fox) => `${fox.src} ${fox.width}w`).join(', ')}
+      sizes="auto"
+      width={largestFoxWithCaption.width / 2}
+      height={largestFoxWithCaption.height / 2}
+      loading="lazy"
+      decoding="async"
+      alt="A fox, curled up, asleep in the grass"
+    />
+    <figcaption>Caption is here. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis.</figcaption>
+  </figure>
+</Breakout>
+```
+
+Here's one where the image doesn't reach the edge at bigger widths:
+
+```mdx example
+<Breakout>
+  <figure>
+    ![A fox, curled up, asleep in the grass](./_imgs/fox-breakout/fox-2000.avif)
+    <figcaption>Caption is here. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis.</figcaption>
+  </figure>
+</Breakout>
+```

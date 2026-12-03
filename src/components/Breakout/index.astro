@@ -43,4 +43,34 @@
   .breakout :global(:is(img, picture, svg, video, iframe)) {
     margin-inline: auto;
   }
+
+  /*
+   * A caption under a figure that runs to the card's sides — Figma's "Image
+   * Full" (node `42:2083`) — is inset from the edge by 16 rather than running
+   * into it. One under a narrower image starts where the image does, as in
+   * "Image Wide" (node `42:2077`), which `prose.css` handles by shrinking the
+   * figure to the image. Either way it is kept to a readable 577, which is the
+   * design's own measure for it rather than anything on the spacing scale.
+   *
+   * The inset switches on the same test that squares the image's corners in
+   * `prose.css`: a percentage margin is of the figure, which is the image's
+   * width, so the clamp is the whole 16 when the image falls short of the
+   * panel and nothing once it is flush. The design only shows the start
+   * inset, since at 1440 the cap leaves the end far from the edge; the end
+   * gets the same, for the widths where it doesn't.
+   *
+   * A titled code block is a figure too, and its caption is a header bar
+   * spanning the block, so it is left alone.
+   */
+  .breakout :global(figure:not(.code-block) > figcaption) {
+    max-inline-size: 36.0625rem;
+    margin-inline: calc(
+      var(--space-16) -
+        clamp(
+          0rem,
+          (var(--panel-width) - 100% - 0.125rem) * 9999,
+          var(--space-16)
+        )
+    );
+  }
 </style>

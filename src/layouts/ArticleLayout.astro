@@ -192,6 +192,10 @@ const { title, description, sections = [], preloadCodeFont } = Astro.props;
       )
     );
 
+    /* What a flush image or code block squares its corners against. Measured
+       here for the same reason as the above. */
+    --panel-width: 100cqi;
+
     /* How far a breakout may pull out on each side, which is symmetrical
        until the TOC takes the end side. */
     --breakout-start: var(--column-side);

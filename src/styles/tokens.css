@@ -154,3 +154,24 @@
   inherits: true;
   initial-value: 0;
 }
+
+/*
+ * The width of whatever the page's content runs edge to edge in, which is
+ * where an image or code block meeting its sides should lose its rounded
+ * corners. That is `.panel` in `ArticleLayout`, which sets this from inside
+ * it, and the viewport anywhere else.
+ *
+ * Registered for the same reason as `--column-side`: it is measured with
+ * `100cqi`, which would otherwise resolve against `.prose` at the use site.
+ * The viewport default is declared on `:root` rather than as the initial
+ * value, since an initial value cannot use a relative unit.
+ */
+@property --panel-width {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  --panel-width: 100vw;
+}
