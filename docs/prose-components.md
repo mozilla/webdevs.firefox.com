@@ -81,12 +81,18 @@ Leave the quote text bare; don't wrap it in `<p>`.
 
 ## Note
 
-A panel with a heading. `type` is `note` (the default), `warning` or `info`. The body is markdown.
+A panel with a heading. `type` is `note` (the default), `warning`, `info` or `details`, and sets the heading text; `title` replaces that text with your own. The body is markdown.
+
+`details` makes a collapsible panel that starts closed, with the heading as the button that opens it.
 
 ```mdx
 import Note from '~/components/Note';
 
 <Note type="warning">Text, lists, links — any markdown.</Note>
+
+<Note type="details" title="How this works">
+  Hidden until the reader opens it.
+</Note>
 ```
 
 ## Breakout

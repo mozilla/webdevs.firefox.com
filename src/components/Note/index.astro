@@ -4,8 +4,14 @@
  * note background, with a heading above the body.
  *
  * Figma has a second variant (`42:2136`) with an information icon above the
- * heading, not built for now. The two "Details" frames beside them
- * (`42:2143`, `42:2151`) are a collapsible disclosure, not this component.
+ * heading, not built for now.
+ *
+ * `type="details"` is Figma's "Details" pair (`42:2143` closed, `42:2151`
+ * open): the same panel on the spot background, rendered as a `details`
+ * whose `summary` is the heading, with a plus/minus button at its end. Its
+ * opening and closing animate the `::details-content` box's height, which
+ * `interpolate-size` makes animatable to and from `auto`. A browser without
+ * either still opens and closes, just without the motion.
  *
  * Carries `prose-end` so the prose stylesheet's block spacing and element
  * rules stop at the panel's boundary — the panel sets its own. The body then
@@ -15,25 +21,62 @@
  * and only the authored content inside is prose.
  */
 interface Props {
-  /** Heading shown above the body. GitHub alerts map to these. */
-  type?: 'note' | 'warning' | 'info' | undefined;
+  /** Sets the default heading, and `details` makes the panel collapsible.
+      GitHub alerts map to the first three. */
+  type?: 'note' | 'warning' | 'info' | 'details' | undefined;
+  /** Replaces the type's default heading text. */
+  title?: string | undefined;
 }
 
-const { type = 'note' } = Astro.props;
+const { type = 'note', title } = Astro.props;
 
 const headings = {
   note: 'Note',
   warning: 'Warning',
   info: 'Info',
+  details: 'Details',
 } as const;
+
+const heading = title ?? headings[type];
+const isDetails = type === 'details';
+const Root = isDetails ? 'details' : 'div';
 ---
 
-<div role="note" class="note prose-end">
-  <p class="heading">{headings[type]}</p>
+<Root
+  role={isDetails ? undefined : 'note'}
+  class:list={['note', 'prose-end', { details: isDetails }]}
+>
+  {isDetails ? (
+    <summary>
+      <span class="heading">{heading}</span>
+      {/* Figma's plus and minus icons, drawn as one so the plus's vertical
+            bar can fold away into the minus. The geometry is theirs: the
+            plus path is exactly these two bars. */}
+      <svg
+        class="icon"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <rect class="icon-disc" width="24" height="24" rx="12" />
+        <rect class="icon-bar" x="6" y="11" width="12" height="2" />
+        <rect
+          class="icon-bar icon-bar-vertical"
+          x="11"
+          y="6"
+          width="2"
+          height="12"
+        />
+      </svg>
+    </summary>
+  ) : (
+    <p class="heading">{heading}</p>
+  )}
   <div class="body prose">
     <slot />
   </div>
-</div>
+</Root>
 
 <style>
   .note {
@@ -44,7 +87,6 @@ const headings = {
   }
 
   .heading {
-    margin-block-end: var(--space-30);
     color: var(--color-heading);
     font-family: var(--font-mozilla-headline);
     font-size: var(--text-title-xs);
@@ -53,10 +95,94 @@ const headings = {
     text-box: trim-both cap alphabetic;
   }
 
+  p.heading {
+    margin-block-end: var(--space-30);
+  }
+
   .body {
-    /* Replace with margin-trim later */
-    & > :global(:last-child) {
+    /* Replace with margin-trim later. A list ending the body is reached into
+       because its own margin isn't the problem: `looseBlocks` wraps every
+       item's text in a `p`, and the last one's `li p` margin collapses out
+       through the item and the list to pad the panel. */
+    & > :global(:last-child),
+    & > :global(:is(ul, ol):last-child > li:last-child > :last-child) {
       margin-block-end: 0;
+    }
+  }
+
+  .details {
+    /* The panel's block padding moves inward: onto the summary, which makes
+       the whole top band the click target, and onto the body's end, which
+       puts it inside the clipped `::details-content`. Left on the panel, the
+       clip would cut the descenders off the body's last line, since the
+       prose trim ends that line's box at its baseline. */
+    padding-block: 0;
+    background-color: var(--color-background-spot);
+    interpolate-size: allow-keywords;
+
+    & .body {
+      padding-block-end: var(--space-30);
+    }
+
+    &::details-content {
+      block-size: 0;
+      /* Clips the body while the height animates. `clip` rather than
+         `hidden` so the box doesn't become a scroll container. */
+      overflow-block: clip;
+    }
+
+    &[open]::details-content {
+      block-size: auto;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &::details-content {
+        /* `allow-discrete` holds `content-visibility` at visible until the
+           close has finished, so the content is there to be animated away. */
+        transition:
+          block-size 0.3s ease,
+          content-visibility 0.3s ease allow-discrete;
+      }
+    }
+  }
+
+  summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-16);
+    padding-block: var(--space-30);
+    cursor: pointer;
+    list-style: none;
+    /* It's a button, so a click shouldn't start a text selection — which
+       a quick double-click to open and close otherwise does. */
+    user-select: none;
+
+    /* Safari still draws its marker through this rather than `list-style`. */
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .icon-disc {
+    fill: var(--color-purple);
+  }
+
+  /* Background Main in Figma, so the bars read as cut out of the disc. */
+  .icon-bar {
+    fill: var(--color-background-main);
+  }
+
+  .icon-bar-vertical {
+    transform-box: fill-box;
+    transform-origin: center;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 0.3s ease;
+    }
+
+    .details[open] & {
+      transform: scaleY(0);
     }
   }
 </style>
