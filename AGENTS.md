@@ -281,6 +281,11 @@ lists — plus the margins that run _between_ blocks, including a blockquote's
 own outer margin. Appearance belongs to the component; spacing between
 siblings belongs to the stylesheet that can see both.
 
+**`docs/prose-components.md` is the author-facing reference** for every
+component and code-fence option usable in prose. Adding, changing or removing
+one means updating that doc in the same change. Keep it brief: it is for
+authors, not a second copy of the doc comments.
+
 **A construct with a component behind it keeps its styles in that component,
 not in `prose.css`.** Markdown syntax is mapped onto the component in
 `lib/markdown/prose-components.ts`, so the component is not an alternative to
