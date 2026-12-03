@@ -545,6 +545,12 @@ Prettier also rewrites a block `{/* … */}` comment between markdown blocks
 into `{/_ … _/}`, which breaks the build. Keep MDX comments on one line inside
 JSX, or write the explanation as prose on the page.
 
+Prettier likewise splits off a paragraph's continuation line that starts with
+an inline tag — `press\n<kbd>K</kbd> to open` — into a block of its own, and
+expands a nested tag there over several lines. `proseWrap` is at its default,
+`preserve`, so Prettier never moves a tag to the start of a line itself: wrap
+by hand so a word comes first.
+
 ## Visual regression testing
 
 The specimen pages under `src/pages/test/` are rendered in real browsers

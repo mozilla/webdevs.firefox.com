@@ -206,6 +206,24 @@ exactly as tall as the rows that don't.
 | H<sub>2</sub>O and x<sup>2</sup>         | Both       | Both in one cell.          |
 | Plain text with no markup                | Control    | For comparing row heights. |
 
+### Keyboard keys
+
+Single keys, like <kbd>Esc</kbd>, <kbd>Enter</kbd> and <kbd>⌘</kbd>, sit in
+running text without opening up the lines around them. A combination is a
+`kbd` of `kbd`s, as the HTML spec suggests, and only the inner keys are drawn:
+to open the Web Console, press <kbd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></kbd>,
+or on macOS press <kbd><kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>K</kbd></kbd>.
+Keys next to inline `code` should line up with it: pressing <kbd>Tab</kbd>
+moves focus to the next `tabindex` element.
+
+The same in table cells, whose tighter leading is where a key would most
+easily push a row taller:
+
+| Shortcut                                                 | Action                |
+| -------------------------------------------------------- | --------------------- |
+| <kbd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd></kbd> | Toggle the Inspector. |
+| <kbd>F12</kbd>                                           | Toggle DevTools.      |
+
 ## Definition lists
 
 A definition list, whose terms reuse the heading treatment and whose

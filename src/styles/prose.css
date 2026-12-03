@@ -140,6 +140,34 @@
     inset-block-start: 0.2em;
   }
 
+  /*
+   * Keyboard keys. The design has none, so this is inline code's type and
+   * padding drawn as a keycap: the page's own background inside a border,
+   * deeper at the bottom like the key's side.
+   *
+   * A `kbd` holding other `kbd`s is a key combination, as in
+   * `<kbd><kbd>Ctrl</kbd>+<kbd>C</kbd></kbd>`, and only its keys are drawn.
+   * The family is declared because the UA stylesheet sets `monospace` on
+   * every `kbd`, which an inherited value would lose to.
+   */
+  kbd {
+    font-family: var(--font-inconsolata);
+    font-size: 1em;
+    /* Inherited leading on a second font grows the line box slightly — a
+       table row with a key was a quarter pixel taller than one without. */
+    line-height: 1;
+
+    &:not(:has(kbd)) {
+      padding: 0.125rem 0.375rem;
+      border: 0.0625rem solid var(--color-border);
+      border-block-end-width: 0.1875rem;
+      border-radius: 0.25rem;
+      background-color: var(--color-background-main);
+      color: var(--color-code-text);
+      white-space: nowrap;
+    }
+  }
+
   a {
     color: var(--color-heading);
     text-decoration-color: var(--color-link-purple);
