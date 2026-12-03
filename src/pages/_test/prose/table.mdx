@@ -1,0 +1,58 @@
+---
+title: Tables
+description: 'Captions, row and column headers, and a markdown table wide enough to scroll.'
+---
+
+Tables, with a caption, header cells in both directions, and inline code in cells.
+
+## Markdown
+
+The form an author is most likely to use. This one is wide enough to need horizontal scrolling inside the text column on a narrow screen:
+
+```mdx example
+| Feature | Chrome | Firefox | Safari | Notes |
+| --- | --- | --- | --- | --- |
+| `text-box-trim` | 133 | 140 | 18.2 | Shipped across all three engines. |
+| `interpolate-size` | 129 | No | No | Behind a preference in Firefox. |
+| `@scope` | 118 | 146 | 17.4 | Used by this very stylesheet. |
+```
+
+## HTML
+
+A caption and row headers need HTML, which markdown tables cannot express:
+
+```mdx example
+<table>
+  <caption>
+    Caption is here. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+    Nunc vulputate libero et velit interdum, ac aliquet odio mattis.
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col">Property</th>
+      <th scope="col">Value</th>
+      <th scope="col">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">
+        <code>scroll-behavior</code>
+      </th>
+      <td>
+        <code>smooth</code>
+      </td>
+      <td>Scrolls in a smooth fashion using a user-agent-defined easing.</td>
+    </tr>
+    <tr>
+      <th scope="row">
+        <code>overscroll-behavior</code>
+      </th>
+      <td>
+        <code>contain</code>
+      </td>
+      <td>Prevents scroll chaining to the parent scroll container.</td>
+    </tr>
+  </tbody>
+</table>
+```

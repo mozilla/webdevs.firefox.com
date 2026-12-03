@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs';
+
 /**
  * The pages the visual regression suite screenshots.
  *
@@ -11,7 +13,8 @@
  *
  * So this file is a list of routes and how to shoot them, not a list of
  * pages. Adding a target is a line here plus, if the page does not exist
- * yet, a new directory under `src/pages/test/`.
+ * yet, a new directory under `src/pages/test/`. The prose specimens are the
+ * exception: they are read from their MDX files — see `proseSpecimens`.
  *
  * An explicit list rather than a glob over those routes, because it carries
  * the per-target configuration: widths and schemes are declared per page
@@ -19,6 +22,8 @@
  * count honest. A footer with real dark-mode behavior asks for both
  * schemes; a page that is scheme-agnostic does not pay for a second
  * screenshot. The list is also greppable and diffable, which a glob is not.
+ * The prose specimens are globbed anyway, because they share one
+ * configuration and so give up neither.
  *
  * Shot count is `Σ over targets (widths × schemes) × browsers`, so it grows
  * quickly — see `plans/visual-regression-testing-plan.md`.
@@ -28,7 +33,8 @@
 export type Scheme = 'light' | 'dark';
 
 export interface Target {
-  /** Screenshot key, and the directory under `src/pages/test/`. */
+  /** Screenshot key, and the directory under `src/pages/test/` unless
+      {@link Target.route} says otherwise. */
   id: string;
   /**
    * The route, where it is not `/test/<id>/`. Set this only when the page
@@ -90,17 +96,36 @@ export const targets: Target[] = [
     // should be identical — which is the thing worth catching if it breaks.
     schemes: ['light', 'dark'],
   },
-  {
-    id: 'prose',
+  // The prose specimens under `/test/prose/`, one page per construct so a
+  // change to one shows up in its own shots and a side effect on another in
+  // that one's. All in both schemes, since every color in prose is
+  // mode-dependent, and all at the default widths — the code blocks pick a
+  // formatted variant by container query, so the full width set is the point
+  // there rather than an extra cost. Keyed `prose-<name>` rather than
+  // `prose/<name>`, because the id is one segment of the screenshot's path.
+  ...proseSpecimens().map((name): Target => ({
+    id: `prose-${name}`,
+    route: `/test/prose/${name}/`,
     schemes: ['light', 'dark'],
-  },
-  {
-    id: 'code',
-    // The code blocks pick a formatted variant by container query, so the
-    // full width set is the point here rather than an extra cost.
-    schemes: ['light', 'dark'],
-  },
+  })),
 ];
+
+/**
+ * The prose specimens, read from the MDX files rather than written out.
+ *
+ * Unlike the pages above, they share one configuration, so the case for an
+ * explicit list — per-target widths and schemes — does not apply, and
+ * deriving it means a new specimen is screenshotted by existing, as it is
+ * listed on `/test/prose/` by existing. Each file's name is its route,
+ * because the `specimens` collection's ids are. The repository is
+ * bind-mounted into the container, so this reads the same files there.
+ */
+function proseSpecimens(): string[] {
+  return readdirSync(new URL('../../src/pages/_test/prose/', import.meta.url))
+    .filter((file) => file.endsWith('.mdx'))
+    .map((file) => file.slice(0, -'.mdx'.length))
+    .toSorted((a, b) => a.localeCompare(b));
+}
 
 /** The route a target is served at. */
 export const targetRoute = (target: Target): string =>

@@ -11,20 +11,20 @@
  *
  * A switched-off page is absent from the production build entirely rather than present and hidden.
  */
-const isEnabled = (): boolean =>
+export const isEnabled = (): boolean =>
   import.meta.env.DEV || Boolean(import.meta.env.INCLUDE_TEST_PAGES);
 
 /**
  * The `getStaticPaths` a test page exports to gate itself.
  *
  * Every test page is a dynamic route — a rest parameter, as in
- * `test/prose/[...slug].astro` — because only a dynamic route runs
+ * `test/buttons/[...slug].astro` — because only a dynamic route runs
  * `getStaticPaths`, and returning no paths is what keeps the page out of the
- * production build. A static `test/prose.astro` would have no equivalent
+ * production build. A static `test/buttons.astro` would have no equivalent
  * escape hatch, so the rest parameter is load-bearing rather than decorative.
  *
  * The single path it returns when enabled has `slug: undefined`, which a rest
- * parameter renders at the bare route — `/test/prose/`, with nothing after
+ * parameter renders at the bare route — `/test/buttons/`, with nothing after
  * it.
  *
  * ```astro

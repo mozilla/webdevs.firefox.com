@@ -4,3 +4,9 @@ node_modules
 pnpm-lock.yaml
 .vrt
 data
+
+# Prettier's MDX parser predates MDX 2 (prettier/prettier#12209) and breaks
+# valid MDX 3: a component whose body ends in an indented list has its closing
+# tag pulled into the last item. Revisit once Prettier parses MDX 3. The
+# release-note importer still formats its own output, through the API.
+*.mdx

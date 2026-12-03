@@ -7,6 +7,11 @@ import {
 import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
+import css from 'shiki/langs/css.mjs';
+import html from 'shiki/langs/html.mjs';
+import javascript from 'shiki/langs/javascript.mjs';
+import shellscript from 'shiki/langs/shellscript.mjs';
+import tsx from 'shiki/langs/tsx.mjs';
 
 import { bcdData } from './lib/bcd.ts';
 import { writeCssModuleTypes } from './lib/css-module-types.ts';
@@ -16,6 +21,7 @@ import { transformerIndentWrap } from './lib/markdown/code-widths/indent-wrap.ts
 import { definitionGroups } from './lib/markdown/definition-groups.ts';
 import { looseBlocks } from './lib/markdown/loose-blocks.ts';
 import { proseComponents } from './lib/markdown/prose-components.ts';
+import { specimenExamples } from './lib/markdown/specimen-examples.ts';
 import { tableScroll } from './lib/markdown/table-scroll.ts';
 
 // https://astro.build/config
@@ -35,6 +41,23 @@ export default defineConfig({
     shikiConfig: {
       /* Syntax colors from the design's Code * variables */
       theme: codeTheme,
+      /*
+       * Loaded up front because the MDX grammar highlights through other
+       * grammars without loading them. Its imports and JSX are handed to
+       * `source.tsx`, and a fenced block inside an MDX sample to that
+       * block's language, but all of those are `embeddedLangsLazy`: used if
+       * present and silently skipped if not. Astro loads only the language a
+       * block names, `mdx`, so the JSX came out as plain text. Worse, Astro
+       * shares one highlighter across the build and keeps whatever it has
+       * loaded, so the result depended on whether an earlier block had
+       * happened to pull in `tsx` — which made the same sample's colors
+       * depend on build order.
+       *
+       * `tsx` is the one MDX itself needs. The rest are the languages the
+       * specimens nest inside their MDX samples; a block in another language
+       * nested the same way would still render plain, and belongs here.
+       */
+      langs: [...tsx, ...javascript, ...css, ...html, ...shellscript],
       /* Responsive code block widths */
       transformers: [transformerIndentWrap()],
     },
@@ -91,7 +114,7 @@ export default defineConfig({
        */
       cssTarget: ['chrome133', 'edge133', 'firefox145', 'safari18.2'],
     },
-    plugins: [proseComponents()],
+    plugins: [proseComponents(), specimenExamples()],
     resolve: {
       extensions: [
         '.astro',

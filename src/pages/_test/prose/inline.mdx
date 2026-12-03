@@ -1,0 +1,68 @@
+---
+title: Inline elements
+description: 'Links, inline code, emphasis, subscripts and superscripts, abbreviations and keyboard keys.'
+---
+
+Links and the inline elements that sit within a line of prose. Most of the checks here are about not disturbing the line's leading.
+
+## Links
+
+An external link carries the external marker. A link to this site's own host is treated as internal and gets no marker, and so is an anchor on the page:
+
+```mdx example
+An [internal link](/release-notes/2026/158/) and an [external link](https://developer.mozilla.org/). A [link to this site's own host](https://webdevs.firefox.com/) and an [anchor on this page](#keyboard-keys).
+```
+
+Inline code can be a link on its own. When it is also external, the marker has to sit outside the code's background rather than inside it:
+
+```mdx example
+The [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) interface is code, a link and external all at once. An [`internal code link`](/release-notes/2026/158/) has code and link styling but no marker.
+```
+
+## Text-level elements
+
+```mdx example
+Inline `code`, **bold text**, _italic text_, **_bold italic_**, a `code` span immediately followed by punctuation, and a longer `document.querySelector('#some-very-long-selector-name')` that may need to wrap. Also <abbr title="Cascading Style Sheets">CSS</abbr> as an abbreviation, and ~~struck-through text~~.
+```
+
+## Subscripts and superscripts
+
+They must not disturb the leading, so the marked-up line is in the middle of a paragraph long enough to wrap over several lines. A raised or lowered glyph that still counted towards its line box would add a few pixels to that line alone, which reads as a gap opening up mid paragraph:
+
+```mdx example
+Here is enough text to put the marked-up line in the middle of the paragraph, with lines above it to compare against. So — water is H<sub>2</sub>O and a square is x<sup>2</sup>, both sitting on this line, and the baseline spacing either side of it should be indistinguishable from the spacing between any other two lines in the paragraph. Here is further text to carry the paragraph past the marked-up line so there is something beneath it to compare against.
+```
+
+Several in one line, including a superscript inside another:
+
+```mdx example
+C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, e = mc<sup>2</sup>, 2<sup>32</sup> − 1, and x<sup>n<sup>2</sup></sup>.
+```
+
+Running prose has enough leading that the browser's own sub and sup styles would not disturb it. The tighter `--leading-body` contexts are where they would, so these are in table cells — the rows holding them should be exactly as tall as the row that doesn't:
+
+```mdx example
+| Formula | Name | Note |
+| --- | --- | --- |
+| C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> | Glucose | Subscripts in a cell. |
+| 2<sup>32</sup> − 1 | Max uint32 | A superscript in a cell. |
+| H<sub>2</sub>O and x<sup>2</sup> | Both | Both in one cell. |
+| Plain text with no markup | Control | For comparing row heights. |
+```
+
+## Keyboard keys
+
+Single keys sit in running text without opening up the lines around them. A combination is a `kbd` of `kbd`s, as the HTML spec suggests, and only the inner keys are drawn. Keys next to inline `code` should line up with it:
+
+```mdx example
+Press <kbd>Esc</kbd>, <kbd>Enter</kbd> or <kbd>⌘</kbd>. To open the Web Console, press <kbd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></kbd>, or on macOS press <kbd><kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>K</kbd></kbd>. Pressing <kbd>Tab</kbd> moves focus to the next `tabindex` element.
+```
+
+The same in table cells, whose tighter leading is where a key would most easily push a row taller:
+
+```mdx example
+| Shortcut | Action |
+| --- | --- |
+| <kbd><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd></kbd> | Toggle the Inspector. |
+| <kbd>F12</kbd> | Toggle DevTools. |
+```

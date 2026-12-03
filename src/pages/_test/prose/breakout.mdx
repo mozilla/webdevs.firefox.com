@@ -1,0 +1,53 @@
+---
+title: Breakout
+description: 'Figures that run wider than the text column, out to the card.'
+---
+
+import Breakout from '~/components/Breakout';
+
+A breakout escapes the prose column out to the full width of the card, for media the design runs wider than the text. Use it only at the top level of an article, not inside a list or table. An MDX file using it imports it first:
+
+```mdx no-format
+import Breakout from '~/components/Breakout';
+```
+
+The figures here are placeholder SVGs, standing in for an `img` or `video`.
+
+## Full width
+
+The placeholder fills the breakout's width at every viewport, and at desktop widths it reaches across the contents list to the card's far edge:
+
+```mdx example
+<Breakout>
+  <svg
+    role="img"
+    aria-label="Placeholder for a figure spanning the whole card"
+    viewBox="0 0 32 9"
+    style={{
+      width: '100%',
+      borderRadius: '0.75rem',
+      background: 'var(--color-background-spot)',
+    }}
+  />
+</Breakout>
+```
+
+## Narrower than the card
+
+Content inside keeps its own width rather than being stretched to fill, so an image with less to show than the card is wide stays its own size and centers. This one is capped below the card's width and above the column's, which is the case neither the column nor a full-bleed treatment covers:
+
+```mdx example
+<Breakout>
+  <svg
+    role="img"
+    aria-label="Placeholder for a figure wider than the text but narrower than the card"
+    viewBox="0 0 32 9"
+    style={{
+      width: '56rem',
+      maxWidth: '100%',
+      borderRadius: '0.75rem',
+      background: 'var(--color-background-spot)',
+    }}
+  />
+</Breakout>
+```

@@ -1,0 +1,75 @@
+---
+title: Note
+description: 'The `Note` panel in each type, with a custom title, and as a collapsible details panel.'
+---
+
+import Note from '~/components/Note';
+
+The `Note` panel in each of its types, with a custom title, and as a collapsible details panel. An MDX file using it imports it first:
+
+```mdx no-format
+import Note from '~/components/Note';
+```
+
+## Types
+
+The default type is `note`. The panel stops the prose scope at its boundary and opens a fresh one inside, so authored markdown keeps its element styles while the panel sets its own padding and heading.
+
+```mdx example
+<Note>A note panel, with the default heading.</Note>
+```
+
+A warning uses the same panel with a different heading. Its body can hold any blocks — here a list, inline code, a fenced block and a link. The fenced block stays within the panel's padding rather than hanging outside it, because the note is a box in the column, not the column itself.
+
+````mdx example
+<Note type="warning">
+  A warning, containing its own blocks:
+
+  - A first item inside the panel.
+  - A second item.
+
+  And inline `code`, plus a fenced block:
+
+  ```js
+  document.startViewTransition(() => update(data));
+  ```
+
+  And an [external link](https://developer.mozilla.org/).
+</Note>
+````
+
+```mdx example
+<Note type="info">An info panel, the third of the headings.</Note>
+```
+
+## Titles
+
+A `title` replaces the type's default heading:
+
+```mdx example
+<Note type="warning" title="Deprecated in Firefox 140">
+  A warning with its own heading.
+</Note>
+```
+
+## Details
+
+A details panel starts closed, and opens and closes with an animated height:
+
+```mdx example
+<Note type="details">
+  Honestly, if you've got a quick little aside, just pop it in parentheses. If
+  the reader really wants to skip it, scanning for the next closing parenthesis
+  is pretty easy (unless you're nesting them – don't do that), and it keeps the
+  reader in the flow of the article.
+</Note>
+```
+
+```mdx example
+<Note type="details" title="Browser support for interpolate-size">
+  A details panel with its own heading, holding more than one block:
+
+  - A first item.
+  - A second item.
+</Note>
+```

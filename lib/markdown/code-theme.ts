@@ -211,6 +211,18 @@ export const codeTheme = {
         /* `${…}` in a template literal is code, so it reads as code. The
            scopes inside it still win where they are more specific. */
         'meta.template.expression',
+        /* The MDX grammar scopes markdown's own delimiters as strings —
+           backticks, `**`, link brackets, fence markers — which would make
+           every run of syntax blue. A link's destination is
+           `string.other.link`, which none of these match, so it stays a
+           string. */
+        'string.other.begin',
+        'string.other.end',
+        'string.other.strong',
+        'string.other.emphasis',
+        'string.other.strikethrough',
+        /* And it scopes a fence's language name as a function. */
+        'entity.name.function.mdx',
       ],
       settings: { foreground: text },
     },

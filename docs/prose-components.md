@@ -1,6 +1,6 @@
 # Prose components
 
-What you can use in an MDX article. Every example is rendered on `/test/prose/` or `/test/code/` when running `pnpm dev`.
+What you can use in an MDX article. Every example is rendered on a specimen page under `/test/prose/`, which lists them, when running `pnpm dev`.
 
 Don't hard-wrap: write each paragraph or list item on one line and let your editor wrap it. `pnpm format` unwraps any that are.
 
@@ -44,9 +44,9 @@ xCoord
 : The pixel along the horizontal axis.
 ```
 
-The blank line is required. Without it, `pnpm format` joins the term and description into one paragraph, because Prettier doesn't know definition lists.
+Put a blank line between the term and its description, as the imported release notes do.
 
-Write the `<dl>` as HTML when a description has several paragraphs or a nested list, a term has several `<dd>`s, or several `<dt>`s share one. Prettier mangles the markdown forms of these. You don't need a `<div>` around each group; it is added for you.
+Write the `<dl>` as HTML when a description has several paragraphs or a nested list, a term has several `<dd>`s, or several `<dt>`s share one. You don't need a `<div>` around each group; it is added for you.
 
 ```mdx
 <dl>
@@ -117,4 +117,4 @@ A fenced block with a language reflows to fit the reader's screen. Options go af
 | ` ```js no-format `    | Ships the code exactly as written. |
 | ` ```js width=80 `     | Formats once, at that line length. |
 
-A comment like `// prettier-ignore` inside a block keeps the next statement as written. The comment itself is removed from the output.
+A comment like `// prettier-ignore` inside a block keeps the next statement as written. The comment itself is removed from the output, except in a `no-format` block, which ships exactly as written.

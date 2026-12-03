@@ -134,7 +134,7 @@
 /*
  * The space either side of the content column, declared by whatever lays
  * `.prose` out — `.panel-inner` in `ArticleLayout`, the page itself on
- * `/test/code/` — and read from inside the prose by anything escaping the
+ * `/test/prose/code/` — and read from inside the prose by anything escaping the
  * column: a top-level code block, a `Breakout`.
  *
  * It is how much room there is to escape into, so the zero it starts at means

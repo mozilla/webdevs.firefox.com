@@ -67,8 +67,8 @@ Two things worth knowing:
 
 ## Adding a target
 
-1. If the page does not exist, add it under `src/pages/test/<id>/` as a dynamic route exporting `testPagePaths` — `src/pages/_test/_test-pages.ts` says why they are all dynamic routes. Pick the layout the component needs: `MainLayout` where the site chrome would get in the way, as `/test/header/` and `/test/footer/` do, or a real layout where the layout is itself under test, as `/test/prose/` does.
-2. Add it to the list in `targets.ts`, with the widths and schemes it actually needs — declared per target rather than cross-multiplied, because the shot count is `Σ (widths × schemes) × browsers` and compounds quickly.
+1. If the page does not exist, add it under `src/pages/test/<id>/` as a dynamic route exporting `testPagePaths` — `src/pages/_test/_test-pages.ts` says why they are all dynamic routes. Pick the layout the component needs: `MainLayout` where the site chrome would get in the way, as `/test/header/` and `/test/footer/` do, or a real layout where the layout is itself under test, as the prose specimens like `/test/prose/note/` do.
+2. Add it to the list in `targets.ts` (a prose specimen is picked up from its MDX file instead), with the widths and schemes it actually needs — declared per target rather than cross-multiplied, because the shot count is `Σ (widths × schemes) × browsers` and compounds quickly.
 3. `pnpm vrt` to capture, then `pnpm vrt:accept`.
 
 Adding a state to an existing specimen page needs no change here: the page is already a target, so the next run picks the new state up. That is the main thing keeping one copy buys.

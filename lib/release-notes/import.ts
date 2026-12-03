@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import {
   copyFileSync,
   existsSync,
@@ -10,6 +9,8 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+
+import * as prettier from 'prettier';
 
 import { convertBody } from './convert.ts';
 import { fetchContent } from './fetch.ts';
@@ -79,6 +80,24 @@ function copyAssets(sourceDirectory: string, directory: string): void {
       path.join(directory, entry.name),
     );
   }
+}
+
+/**
+ * Formats a note the way the committed copies are, which is what keeps a
+ * re-run's diff to content rather than formatting noise. Above all it
+ * unwraps paragraphs: MDN writes one sentence per line, and this repo wants
+ * one line per paragraph (see "Writing" in `AGENTS.md`).
+ *
+ * Through the API rather than the CLI, because `.prettierignore` excludes
+ * every `.mdx` — Prettier's MDX parser predates MDX 2 and breaks valid MDX 3
+ * that authors write — and the CLI would honor that and format nothing. The
+ * API formats what it is given. Generated notes are the one MDX it is safe
+ * for: the converter's output is a narrow, known shape, and the build
+ * compiles every note, so a note Prettier broke would fail it.
+ */
+async function format(source: string, file: string): Promise<string> {
+  const options = await prettier.resolveConfig(file);
+  return prettier.format(source, { ...options, filepath: file });
 }
 
 async function main(): Promise<void> {
@@ -158,8 +177,9 @@ async function main(): Promise<void> {
       ].join('\n');
 
       const directory = path.join(OUTPUT_DIR, ...segments);
+      const target = path.join(directory, 'index.mdx');
       mkdirSync(directory, { recursive: true });
-      writeFileSync(path.join(directory, 'index.mdx'), `${out.trimEnd()}\n`);
+      writeFileSync(target, await format(`${out.trimEnd()}\n`, target));
       copyAssets(path.dirname(file), directory);
       written += 1;
     }
@@ -170,16 +190,6 @@ async function main(): Promise<void> {
   }
   console.log(
     `Wrote ${String(written)} notes from mdn/content@${checkout.sha.slice(0, 12)}`,
-  );
-
-  // Format what we wrote, so the diff is content rather than formatting noise.
-  console.log('Formatting…');
-  execFileSync(
-    'pnpm',
-    ['exec', 'prettier', '--write', '--log-level', 'warn', OUTPUT_DIR],
-    {
-      stdio: 'inherit',
-    },
   );
 }
 

@@ -1,0 +1,58 @@
+---
+title: Text
+description: 'Paragraphs, headings from `h2` to `h6`, and thematic breaks.'
+---
+
+Paragraphs, headings and rules: the flow of plain prose that every other block sits in. The elements and their content follow Figma's "Components" frame (node `42:2023`), which is the design's own specimen sheet.
+
+## Paragraphs
+
+Two paragraphs in a row, because the space between them is a different measurement from the space below a heading, and only adjacent paragraphs show it:
+
+```mdx example
+A first paragraph, long enough to wrap over more than one line at the prose column's full width, so its line spacing can be compared with the gap below it.
+
+A second paragraph, directly after the first.
+```
+
+## Headings
+
+Each section heading on this page is an `h2`, written `## Heading`, which the stylesheet numbers in CSS — this is the second, so it reads `// 02`. The counter comes from document order, so adding a section anywhere renumbers the rest.
+
+An `h3` is the heading family at `title-xs`, with no rule or counter:
+
+```mdx example
+### Third-level heading
+
+A paragraph below it.
+```
+
+`h4` is the same size as body text and distinguished by family and weight alone. It shares its treatment with definition-list terms and table headers:
+
+```mdx example
+#### Fourth-level heading
+
+A paragraph below it.
+```
+
+`h5` and `h6` both fall back to the `h4` treatment, since the design stops at four levels. They appear here so that a future change to any of them is visible rather than silent:
+
+```mdx example
+##### Fifth-level heading
+
+###### Sixth-level heading
+
+A paragraph below them.
+```
+
+## Rules
+
+A thematic break, between two paragraphs:
+
+```mdx example
+Before the break.
+
+---
+
+After the break.
+```

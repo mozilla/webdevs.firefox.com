@@ -1,6 +1,5 @@
 # TODOs
 
-- Details
 - Image breakouts
 - More to check on the prose design?
 - Safari bugs

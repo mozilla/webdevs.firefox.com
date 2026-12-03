@@ -1,0 +1,53 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ArticleLayout from '~/layouts/ArticleLayout.astro';
+import ArticleHero from '~/components/ArticleHero';
+import { isEnabled } from '~/pages/_test/_test-pages';
+
+/**
+ * Every prose specimen, at `/test/prose/<name>/` — one route for all of them, each rendered from the `specimens` collection.
+ *
+ * A collection rather than a glob of the MDX modules, because of what each
+ * page's CSS then includes. A glob, eager or lazy, puts every specimen in
+ * this one route's module graph, so every page got every component's styles
+ * — the Note's on the lists page — and a side effect in one component would
+ * show up on all of them. `render()` propagates an entry's styles to the page
+ * rendering it and no other, the same way a release note gets only its own
+ * components'. It also means the specimens exercise that propagation, which
+ * a plain import does not.
+ *
+ * The real `ArticleLayout`, so a block is checked in the column, card and
+ * contents list an article gives it rather than an approximation of them.
+ * That includes the code blocks, whose width tiers are chosen by a container
+ * query on the block: narrowing the window walks them, as it would in an
+ * article.
+ */
+export const getStaticPaths = (async () => {
+  const specimens = isEnabled() ? await getCollection('specimens') : [];
+  return specimens.map((entry) => ({
+    params: { specimen: entry.id },
+    props: { entry },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: CollectionEntry<'specimens'>;
+}
+
+const { entry } = Astro.props;
+const { title } = entry.data;
+const { Content, headings } = await render(entry);
+
+/** The h2s are the page's sections, and the numbering matches prose.css. */
+const sections = headings.filter(({ depth }) => depth === 2);
+---
+
+<ArticleLayout {title} {sections}>
+  <ArticleHero slot="hero" tag="Test">
+    {title}
+    <Fragment slot="byline">Specimen page</Fragment>
+  </ArticleHero>
+
+  <Content />
+</ArticleLayout>

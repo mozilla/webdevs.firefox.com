@@ -13,7 +13,7 @@ import {
  * needs no dependency, and this is the only part of the pipeline that can be
  * tested without a build).
  *
- * The plugin around it is checked by the specimen page at `/test/code/`,
+ * The plugin around it is checked by the specimen page at `/test/prose/code/`,
  * which exercises each case end to end.
  */
 describe('hasParser', () => {

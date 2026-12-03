@@ -1,0 +1,87 @@
+---
+title: Definition lists
+description: 'Terms and descriptions, including nested lists, several paragraphs, and grouped terms.'
+---
+
+Terms reuse the heading treatment and descriptions sit in a second column, per node `42:2054`.
+
+## Markdown
+
+A blank line goes between a term and its description, which the parser reads as the same list and Prettier leaves alone:
+
+```mdx example
+xCoord
+
+: The pixel along the horizontal axis of the element that you want displayed in the upper left.
+
+yCoord
+
+: The pixel along the vertical axis of the element that you want displayed in the upper left.
+```
+
+## Nested and multi-paragraph
+
+Prettier mangles nested definition lists and descriptions with several paragraphs, so those are written as JSX. Leave the text in a JSX `dd` bare — MDX adds the paragraph itself:
+
+```mdx example
+<dl>
+  <div>
+    <dt>clip</dt>
+    <dd>
+      Specifies the rectangular region of the element to display.
+
+      This is an additional paragraph within the same description.
+    </dd>
+
+  </div>
+
+  <div>
+    <dt>options</dt>
+    <dd>
+      An object containing the following properties, which the design nests
+      beneath the description with a left rule:
+
+      <dl>
+        <div>
+          <dt>top</dt>
+          <dd>
+            Specifies the number of pixels along the Y axis to scroll the window or
+            element.
+          </dd>
+        </div>
+        <div>
+          <dt>left</dt>
+          <dd>
+            Specifies the number of pixels along the X axis to scroll the window or
+            element.
+          </dd>
+        </div>
+      </dl>
+
+    </dd>
+
+  </div>
+</dl>
+```
+
+## Grouped terms and descriptions
+
+A term with two descriptions, and two terms sharing one description, which markdown has no way to write:
+
+```mdx example
+<dl>
+  <dt>fetch</dt>
+  <dd>
+    Starts the process of fetching a resource from the network.
+  </dd>
+  <dd>
+    Returns a promise that resolves to a `Response`.
+  </dd>
+
+  <dt>setTimeout</dt>
+  <dt>clearTimeout</dt>
+  <dd>
+    A pair of terms that share a single description.
+  </dd>
+</dl>
+```

@@ -61,17 +61,27 @@ export const codeWidths = defineMdastPlugin({
     const { lang, meta, noFormat, title, width } = parseFence(node);
     const block = (children: Child[]): Child => wrap(children, title);
 
-    /** The author's language and meta, carrying `value` instead. */
-    const fence = (value: string): Child => ({
+    /** The author's language and meta, carrying `value` instead, with its
+        build-time directives removed unless `verbatim`. */
+    const fence = (value: string, { verbatim = false } = {}): Child => ({
       type: 'code',
       lang: node.lang,
       meta,
-      value: stripBuildDirectives(value),
+      value: verbatim ? value : stripBuildDirectives(value),
     });
 
-    /* A block that opted out, or one written on a bare fence, ships as
-       authored and says nothing about it. */
-    if (noFormat || lang === undefined) {
+    /* `no-format` ships exactly what the author wrote, directives included:
+       nothing acted on a `prettier-ignore` in it, so it is content rather
+       than a build instruction. That is what lets a specimen show the MDX
+       for a block that uses one. */
+    if (noFormat) {
+      context.replaceNode(node, block([fence(node.value, { verbatim: true })]));
+      return;
+    }
+
+    /* A block written on a bare fence ships as authored and says nothing
+       about it. */
+    if (lang === undefined) {
       context.replaceNode(node, block([fence(node.value)]));
       return;
     }

@@ -25,9 +25,11 @@ It is a consistency rule rather than a style one: CSS and the DOM are US-spelled
 
 MDN release notes imported into `src/content/release-notes/` are excluded: they are copied verbatim and the importer is re-runnable, so edits there would be overwritten.
 
-**Don't hard-wrap markdown.** In `.md` and `.mdx` files each paragraph and list item is one line, and editors do the wrapping. `.prettierrc` sets `proseWrap: "never"` for them, so `pnpm format` unwraps anything written wrapped. A wrapped paragraph made every reflow a diff of the whole paragraph, and gave MDX continuation lines to misread: Prettier splits a continuation line that starts with an inline tag off into a block of its own.
+**Don't hard-wrap markdown.** In `.md` and `.mdx` files each paragraph and list item is one line, and editors do the wrapping. `.prettierrc` sets `proseWrap: "never"` for them, so `pnpm format` unwraps anything written wrapped in `.md`. It does not touch `.mdx` (see "MDX is not formatted" below), so there it is on the author. A wrapped paragraph made every reflow a diff of the whole paragraph, and gave MDX continuation lines to misread: Prettier splits a continuation line that starts with an inline tag off into a block of its own.
 
-The one cost is definition lists, which Prettier does not know: it reads `term` and the `: description` line under it as one paragraph and joins them. So **a blank line goes between a term and its description**, which Sätteri parses as the same list and Prettier leaves alone. The release-note converter emits that form, and `docs/prose-components.md` tells authors.
+The one cost is definition lists, which Prettier does not know: it reads `term` and the `: description` line under it as one paragraph and joins them. So **a blank line goes between a term and its description**, which Sätteri parses as the same list and Prettier leaves alone. The release-note converter emits that form, since the importer still runs Prettier over its output, and `docs/prose-components.md` tells authors.
+
+**MDX is not formatted.** `.prettierignore` excludes every `.mdx`, because Prettier's MDX parser predates MDX 2 ([prettier/prettier#12209](https://github.com/prettier/prettier/issues/12209)) and rewrites valid MDX 3 into something that no longer compiles — a component whose body ends in an indented list, closed on the next line, has its closing tag pulled into the last list item. Revisit when Prettier parses MDX 3. Oxfmt is no alternative: it hands MDX to Prettier. The one exception is the release-note importer, which formats its own output through Prettier's API (which ignores `.prettierignore`) to unwrap MDN's sentence-per-line source; the converter's output is a narrow, known shape, and the build compiles every note.
 
 ## CSS
 
@@ -148,7 +150,7 @@ That mapping is a Vite plugin, which appends a `components` export to every MDX 
 
 The reason it is not the obvious `<Content components={…} />` at each call site, or a wrapper component sharing one copy of the mapping, is that the wrapper breaks every component an MDX file imports. Before a page streams, Astro collects the components that contribute to `<head>`, which is how an entry's imported components get their styles onto the page. It finds them by construction — instantiating a component calls its slot functions immediately, so a `<Content />` nested in layouts is reached — but a component passed as a _prop_ is an inert value until something renders it, and a wrapper renders it from inside its own body, after the head is out. So `<Wrapper><Content /></Wrapper>` is fine and `<Wrapper {Content} />` is not, and a wrapper whose whole job is to supply `components` can only be the latter. Leaving nothing to pass is what makes the mistake unavailable.
 
-That failure is silent and leaves the markup with none of its rules, in `pnpm dev` as much as in a built page. What makes it easy to misread is that a page importing the same MDX as a plain module, as `/test/prose/` does, is styled correctly either way — there the component is in the page's own module graph and no propagation is involved — so checking the specimen proves nothing about a release note.
+That failure is silent and leaves the markup with none of its rules, in `pnpm dev` as much as in a built page. What makes it easy to misread is that a page importing the same MDX as a plain module is styled correctly either way — there the component is in the page's own module graph and no propagation is involved. The prose specimens render through a content collection for that reason, the same way a release note does, so a propagation failure shows up on them too.
 
 **A component an author calls by name is imported by the MDX file that uses it**, the ordinary way, and `Note` works this way. Only markdown syntax's own components go in `MAPPED_COMPONENTS`: what is listed there is appended to every MDX file, so its CSS reaches every page that renders prose whether or not the page uses it. A blockquote earns that because any prose page can produce one; a `<Note>` does not.
 
@@ -160,8 +162,8 @@ Two satteri plugins normalize the markup `prose.css` styles. Each carries its fu
 What this leaves for an author to get right:
 
 - **A list or definition list written as JSX bypasses the markdown parser**, so `looseBlocks` cannot reach it — write the `<p>` in a JSX `li` by hand. `definitionGroups` does reach both forms, since it runs at hast.
-- **In a `dd` written as JSX, leave the text bare.** MDX wraps multi-line text in a paragraph of its own, which is the one the plugin would have produced; an explicit `<p>` around it nests invalidly. Keeping the text on one line to dodge this is not stable, because Prettier rewraps a long line.
-- **Prettier has no definition-list support** — it joins a term to its description unless a blank line separates them (see "Writing"), and reads nested markdown pairs as a paragraph — so a nested definition list has to be written as JSX.
+- **In a `dd` written as JSX, leave the text bare.** MDX wraps multi-line text in a paragraph of its own, which is the one the plugin would have produced; an explicit `<p>` around it nests invalidly.
+- **A nested definition list has to be written as JSX.** Prettier, which the imported notes still pass through, reads nested markdown pairs as a paragraph.
 
 When adding a component to the mapping:
 
@@ -201,7 +203,7 @@ Authoring escape hatches, read off the fence's meta string and stripped from it 
 
 - ` ```js no-format ` — ship exactly what the author wrote.
 - ` ```js width=80 ` — one variant at a fixed width, for a sample whose point is a particular line layout.
-- `// prettier-ignore` works inside a block, and the directive line itself is removed before the block reaches the reader.
+- `// prettier-ignore` works inside a block, and the directive line itself is removed before the block reaches the reader — except under `no-format`, which ships the block verbatim, directive included. That is how a specimen's MDX source can show one.
 
 A ` ```css title="CSS" ` fence gets a caption above the code, read off the meta string the same way. A titled block is a `figure` with the title as its `figcaption`, not a heading, so it stays out of the document outline. It still carries `.code-block`, which is why `prose.css` excludes it from the `text-box` trim it gives every other `figure` — trimming the block would trim its first line of code.
 
@@ -209,7 +211,7 @@ A ` ```css title="CSS" ` fence gets a caption above the code, read off the meta 
 
 A block that asked to be formatted and couldn't — an illustrative fragment like `if (foo) {` with no closing brace — ships as authored and logs a `[code-widths]` line naming the file. A burst of those warnings means the language map or the fragment story needs work.
 
-`/test/code/` is the specimen page for all of this, and its column is resizable because the tiers are chosen by a container query. The code fences in `src/pages/_test/code.mdx` are exempt from Prettier in `.prettierrc`: the input formatting is the thing under test there, so it cannot also be Prettier's own output.
+`/test/prose/code/` is the specimen page for all of this. The tiers are chosen by a container query on each block, so narrowing the window walks through them. Its input formatting is the thing under test, so it must not be Prettier's own output — which it isn't, since no MDX is formatted (see "Writing").
 
 ## Test pages
 
@@ -244,14 +246,16 @@ That is why every test page is a dynamic route — `test/buttons/[...slug].astro
 
 **Write the page's markup in the `.astro` file.** That is the normal case, as in `test/buttons/`: a component matrix is not authored content, so there is no markdown an author would write that produces it.
 
-**Use MDX only for what is actually authored as markdown** — currently just prose. `test/prose/` imports `_test/prose.mdx` so the content goes through the real pipeline, `satteri` included, and tests what an author's markdown produces rather than hand-written HTML that could drift from it. MDX content lives in `_test/`, which Astro leaves out of routing, so the file does not become a route of its own.
+**Use MDX only for what is actually authored as markdown** — currently prose and code blocks. Each prose construct has its own page under `test/prose/` — `test/prose/note/`, `test/prose/lists/` and so on — rendered from `_test/prose/<name>.mdx` through the `specimens` collection, and `/test/prose/` lists them from their frontmatter, so the content goes through the real pipeline, `satteri` included, and tests what an author's markdown produces rather than hand-written HTML that could drift from it. MDX content lives in `_test/`, which Astro leaves out of routing, so the file does not become a route of its own.
+
+**One page per construct, not one page of everything.** A deliberate change to the note then changes the `note` shots alone, and a side effect on lists shows up as a `lists` failure rather than as one more diff somewhere down a kitchen-sink page. They are all one route, `test/prose/[specimen].astro`, over the `specimens` collection in `src/content.config.ts` — not a route file each, and not a glob of the MDX modules. A glob, eager or lazy, puts every specimen in that route's module graph, which gave every page every component's CSS and so would have let a side effect in one show up on all of them; `render()` gives a page only its own entry's styles. So a new specimen is an MDX file with a `title` and `description` and nothing else: the index lists it and `tests/visual/targets.ts` screenshots it by reading the directory.
+
+**Write each demo as an ` ```mdx example ` fence.** `lib/markdown/specimen-examples.ts` expands it, in the specimens only, into the fence's contents followed by a code block of the same source, so every demo shows the markup that made it and the two cannot drift. Use a longer fence when the example contains one, as in `code.mdx`, and keep the explanation outside the fence, where it renders as prose rather than appearing in the source an author copies.
 
 Two MDX traps, both of which have already produced wrong output here:
 
 - **Bare text on its own line inside a JSX block is still markdown**, so MDX wraps it in a `<p>`. In a blockquote footer that paragraph inherits the `blockquote p` rule and overrides the footer's own `body-xs`. Use the `Blockquote` component rather than hand-writing the footer.
 - **Don't write an explicit `<p>` around multi-line slot content** — MDX adds its own, giving invalid nested `<p><p>`. Leave the text bare and let MDX make the paragraph.
-
-Prettier also rewrites a block `{/* … */}` comment between markdown blocks into `{/_ … _/}`, which breaks the build. Keep MDX comments on one line inside JSX, or write the explanation as prose on the page.
 
 ## Visual regression testing
 

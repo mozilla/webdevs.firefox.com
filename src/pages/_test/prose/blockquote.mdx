@@ -1,0 +1,52 @@
+---
+title: Blockquote
+description: 'The `Blockquote` component, from markdown and with an attribution.'
+---
+
+import Blockquote from '~/components/Blockquote';
+
+Markdown's `>` syntax renders as the `Blockquote` component, so the quotes written in markdown and the explicit calls are the same component and should be indistinguishable apart from the attribution. That is the point of the mapping: the component is what authored markdown renders as rather than an alternative to it.
+
+## Markdown
+
+A quote without attribution, which is the more common case in running prose. It needs no import:
+
+```mdx example
+> A shorter quotation, with no footer beneath it.
+```
+
+A quote containing more than one block, which sit at the tighter spacing that groups them into one thought:
+
+```mdx example
+> A first paragraph inside the quote.
+>
+> A second paragraph.
+```
+
+## With attribution
+
+An attribution is the one part markdown cannot express, so it needs the component, imported by the MDX file:
+
+```mdx no-format
+import Blockquote from '~/components/Blockquote';
+```
+
+```mdx example
+<Blockquote>
+  A quotation, set in the heading family with a large purple quote mark
+  hanging in the margin beside its first line.
+
+  <Fragment slot="name">Name Lastname</Fragment>
+  <Fragment slot="role">Position or Title</Fragment>
+</Blockquote>
+```
+
+With a name but no role, which drops the `cite`:
+
+```mdx example
+<Blockquote>
+  A quotation credited to someone without a title given.
+
+  <Fragment slot="name">Name Lastname</Fragment>
+</Blockquote>
+```
