@@ -25,11 +25,8 @@
     line-height: var(--leading-body-main);
     text-box: trim-both cap alphabetic;
     container-type: inline-size;
-
-    & > :first-child {
-      /* Revisit this once margin-trim is baseline */
-      margin-block-start: 0;
-    }
+    /* Start only: the end margin collapses out to space whatever follows. */
+    margin-trim: block-start;
   }
 
   h2,
@@ -291,12 +288,12 @@
       }
       & dd {
         grid-column: 2;
-        /* Replace with margin-trim later */
-        &:not(dd + dd) > :first-child {
-          margin-block-start: 0;
-        }
-        & > :last-child {
-          margin-block-end: 0;
+        /* A second description keeps its leading margin, which is what
+           separates it from the first. */
+        margin-trim: block-end;
+
+        &:not(dd + dd) {
+          margin-trim: block;
         }
       }
     }
@@ -324,14 +321,7 @@
     & dd {
       padding-inline-start: var(--space-16);
       border-inline-start: 0.0625rem solid var(--color-border);
-
-      /* Replace with margin-trim later */
-      & > :first-child {
-        margin-block-start: 0;
-      }
-      & > :last-child {
-        margin-block-end: 0;
-      }
+      margin-trim: block;
     }
   }
 
@@ -596,6 +586,7 @@
      * same.
      */
     text-box: trim-start cap alphabetic;
+    margin-trim: block;
 
     & > p {
       text-box: none;

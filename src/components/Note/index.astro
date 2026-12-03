@@ -100,14 +100,12 @@ const Root = isDetails ? 'details' : 'div';
   }
 
   .body {
-    /* Replace with margin-trim later. A list ending the body is reached into
-       because its own margin isn't the problem: `looseBlocks` wraps every
-       item's text in a `p`, and the last one's `li p` margin collapses out
-       through the item and the list to pad the panel. */
-    & > :global(:last-child),
-    & > :global(:is(ul, ol):last-child > li:last-child > :last-child) {
-      margin-block-end: 0;
-    }
+    /* Both ends, though the end is the one this adds: the prose scope trims
+       the start, and declaring the property here replaces that rather than
+       adding to it. Trimming also discards descendant margins collapsed into
+       the trimmed one, which is what reaches the `li p` margin a trailing
+       list would otherwise collapse out to pad the panel with. */
+    margin-trim: block;
   }
 
   .details {

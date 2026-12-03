@@ -73,6 +73,9 @@ const hasAttribution = Astro.slots.has('name');
        column; indenting instead keeps it inside the column on narrow
        viewports, where a negative offset would be clipped. */
     padding-inline-start: 2.375rem;
+    /* The padding keeps the children's margins from collapsing into the
+       blockquote's own, so the first and last are trimmed instead. */
+    margin-trim: block;
 
     /* Taken out of flow, so it neither shifts the quote nor adds a line. */
     &::before {
@@ -103,15 +106,10 @@ const hasAttribution = Astro.slots.has('name');
 
     /* A quote can hold several paragraphs, and the attribution follows them;
        they group tighter than the prose blocks around the quote do. The
-       margins `prose.css` gives a `p` and a `footer` have to go entirely:
-       the padding keeps them from collapsing into the blockquote's own, so
-       they would add 40 at each end on top of it. */
+       blockquote's `margin-trim` keeps the first and last from adding 30
+       inside the padding. */
     & :global(> *) {
-      margin-block: 0;
-    }
-
-    & :global(> :not(:first-child)) {
-      margin-block-start: var(--space-30);
+      margin-block: var(--space-30);
     }
   }
 
