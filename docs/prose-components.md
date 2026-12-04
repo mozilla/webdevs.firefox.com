@@ -107,7 +107,20 @@ xCoord
 
 Put a blank line between the term and its description, as the imported release notes do.
 
-Write the `<dl>` as HTML when a description has several paragraphs or a nested list, a term has several `<dd>`s, or several `<dt>`s share one. You don't need a `<div>` around each group; it is added for you.
+For more paragraphs or a nested list in a description, indent them two spaces so they line up with the description's text:
+
+<!-- prettier-ignore -->
+```md
+options
+
+: An object containing the following properties:
+
+  top
+
+  : The number of pixels along the Y axis.
+```
+
+Write the `<dl>` as HTML when a term has several `<dd>`s, or several `<dt>`s share one. You don't need a `<div>` around each group; it is added for you.
 
 ```mdx
 <dl>

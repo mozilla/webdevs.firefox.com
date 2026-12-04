@@ -11,57 +11,31 @@ A blank line goes between a term and its description, which the parser reads as 
 
 ```mdx example
 xCoord
-
 : The pixel along the horizontal axis of the element that you want displayed in the upper left.
 
 yCoord
-
 : The pixel along the vertical axis of the element that you want displayed in the upper left.
 ```
 
 ## Nested and multi-paragraph
 
-Prettier mangles nested definition lists and descriptions with several paragraphs, so those are written as JSX. Leave the text in a JSX `dd` bare — MDX adds the paragraph itself:
+Further paragraphs and nested lists belong to a description when they are indented to line up with its text:
 
 ```mdx example
-<dl>
-  <div>
-    <dt>clip</dt>
-    <dd>
-      Specifies the rectangular region of the element to display.
+clip
 
-      This is an additional paragraph within the same description.
-    </dd>
+: Specifies the rectangular region of the element to display.
 
-  </div>
+  This is an additional paragraph within the same description.
 
-  <div>
-    <dt>options</dt>
-    <dd>
-      An object containing the following properties, which the design nests
-      beneath the description with a left rule:
+options
+: An object containing the following properties, which the design nests beneath the description with a left rule:
 
-      <dl>
-        <div>
-          <dt>top</dt>
-          <dd>
-            Specifies the number of pixels along the Y axis to scroll the window or
-            element.
-          </dd>
-        </div>
-        <div>
-          <dt>left</dt>
-          <dd>
-            Specifies the number of pixels along the X axis to scroll the window or
-            element.
-          </dd>
-        </div>
-      </dl>
+  top
+  : Specifies the number of pixels along the Y axis to scroll the window or element.
 
-    </dd>
-
-  </div>
-</dl>
+  left
+  : Specifies the number of pixels along the X axis to scroll the window or element.
 ```
 
 ## Grouped terms and descriptions

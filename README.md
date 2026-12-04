@@ -28,7 +28,7 @@ pnpm install
 | Command | What it does |
 | --- | --- |
 | `pnpm check` | Runs everything below, with the test pages included in the build. Run it before committing. |
-| `pnpm format` | Rewrites files with Prettier. |
+| `pnpm format` | Rewrites files with Prettier. MDX is currently omitted from formatting, as Prettier doesn't handle it well. |
 | `pnpm format:check` | Reports files Prettier would change, without changing them. |
 | `pnpm lint` | Runs ESLint. Needs a build first. |
 | `pnpm test` | Runs the unit tests with Node's built-in test runner. |
@@ -74,7 +74,7 @@ pnpm vrt --grep footer
 
 | Variable | Used by | Effect |
 | --- | --- | --- |
-| `INCLUDE_TEST_PAGES=1` | `pnpm build` | Builds the test pages under `/test/`, which a production build leaves out. |
+| `INCLUDE_TEST_PAGES=1` | `pnpm build` | Builds the test pages under `/test/`. Currently redundant, since `shouldShipTestPages` puts them in every build; it matters again if that is switched off. |
 | `USE_STALE_BCD=1` | `pnpm build`, `pnpm dev` | Uses the BCD file already in `data/` rather than fetching a new one. |
 | `VRT_TIER=prerelease` | `pnpm vrt`, `pnpm vrt:accept`, `pnpm vrt:shell` | Uses the beta browsers. The `:prerelease` scripts set this for you. |
 

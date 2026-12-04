@@ -163,7 +163,7 @@ What this leaves for an author to get right:
 
 - **A list or definition list written as JSX bypasses the markdown parser**, so `looseBlocks` cannot reach it — write the `<p>` in a JSX `li` by hand. `definitionGroups` does reach both forms, since it runs at hast.
 - **In a `dd` written as JSX, leave the text bare.** MDX wraps multi-line text in a paragraph of its own, which is the one the plugin would have produced; an explicit `<p>` around it nests invalidly.
-- **A nested definition list has to be written as JSX.** Prettier, which the imported notes still pass through, reads nested markdown pairs as a paragraph.
+- **A nested definition list in an imported release note has to be written as JSX.** The importer passes its output through Prettier, which reads nested markdown pairs as a paragraph. Hand-authored MDX is not formatted, so there it is plain markdown indented under its description.
 
 When adding a component to the mapping:
 
@@ -215,7 +215,9 @@ A block that asked to be formatted and couldn't — an illustrative fragment lik
 
 ## Test pages
 
-Specimen pages for checking styles against the design live under `src/pages/test/`, one directory per page, and are absent from the production build rather than present and hidden.
+Specimen pages for checking styles against the design live under `src/pages/test/`, one directory per page.
+
+**For now they ship with the main deploy.** `shouldShipTestPages` in `src/pages/_test/_test-pages.ts` is on, so every build includes them. That may be reversed, so the dev/test-only machinery below is kept intact rather than removed: setting the constant to `false` is the whole change, and drops the pages from the production build entirely rather than leaving them present and hidden. The table shows the behavior with it off; with it on, `/test/*` is included in every row.
 
 They have a second audience: the visual regression suite screenshots them, so several are also a baseline. See "Visual regression testing" below — notably that a page's layout should be chosen for what the component needs, since `SiteLayout` would render a second copy of a header or footer under test.
 
