@@ -20,10 +20,15 @@ import { testPagePaths } from '~/pages/_test/_test-pages';
  */
 export const getStaticPaths = testPagePaths;
 
-const pages = Object.keys(import.meta.glob('./*/*.astro'))
-  .map((file) => file.split('/', 2)[1])
-  .filter((name): name is string => name !== undefined)
-  .toSorted((a, b) => a.localeCompare(b));
+/* A directory can hold more than one route — `prose/` has its index and
+   `[specimen].astro` — so the names are deduplicated. */
+const pages = [
+  ...new Set(
+    Object.keys(import.meta.glob('./*/*.astro'))
+      .map((file) => file.split('/', 2)[1])
+      .filter((name): name is string => name !== undefined),
+  ),
+].toSorted((a, b) => a.localeCompare(b));
 ---
 
 <ArticleLayout title="Test pages">
