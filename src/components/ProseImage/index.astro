@@ -11,6 +11,9 @@
  * passthrough, so the halved `width` and `height` are attributes only — the
  * file is never resampled.
  *
+ * The halving is `Img`'s default, so the local-file case is that component
+ * with markdown's attributes passed through.
+ *
  * Mapped onto markdown's image syntax in `lib/markdown/prose-components.ts`.
  * MDX looks up `components.img` both for the images Astro processes and for
  * the ones it leaves alone, so `src` arrives in two shapes:
@@ -28,6 +31,7 @@
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import type { HTMLAttributes } from 'astro/types';
+import Img from '~/components/Img/index.astro';
 
 type Props = Omit<HTMLAttributes<'img'>, 'src' | 'alt'> & {
   src: ImageMetadata | string;
@@ -40,15 +44,7 @@ type Props = Omit<HTMLAttributes<'img'>, 'src' | 'alt'> & {
 const { src, alt = '', inferSize, width, height, ...attrs } = Astro.props;
 ---
 
-{typeof src !== 'string' && (
-  <Image
-    src={src}
-    alt={alt}
-    width={Math.round(src.width / 2)}
-    height={Math.round(src.height / 2)}
-    {...attrs}
-  />
-)}
+{typeof src !== 'string' && <Img src={src} alt={alt} {...attrs} />}
 {
   /* A remote image Astro was asked to measure goes through `<Image>` as it
      would have. */

@@ -35,18 +35,37 @@ Every markdown image displays at half its pixel width and height, so supply imag
 ![A fox, curled up, asleep in the grass](./_imgs/fox-small.avif)
 ```
 
-## Manual images
+## The `Img` component
 
-If the defaults don't work for you, you can manually create the image. This also lets you use `<picture>`.
+When markdown's image syntax doesn't do enough, use `<Img>`. Like a markdown image, it is shown at half its pixel size, and it's lazy-loaded. It sits at the top level without a paragraph around it.
 
 ```mdx example
+import Img from '~/components/Img';
 import foxSmall from './_imgs/fox-small.avif';
 
+<Img src={foxSmall} alt="A fox, curled up, asleep in the grass" />
+```
+
+## Images that are already rounded
+
+An image whose shape is part of the file, such as a screenshot with its window's corners, shouldn't be rounded again. `noRounding` keeps it as it is.
+
+```mdx example
+import firefoxAbout from './_imgs/firefox-about.avif';
+
+<Img src={firefoxAbout} alt="The About Firefox Nightly window, showing version 163.0a1" noRounding />
+```
+
+## Manual images
+
+For anything `<Img>` doesn't cover, such as `<picture>`, write the element yourself. Wrap it in a `<p>` so it gets the same spacing as a markdown image.
+
+```mdx example
 <p>
   <img
     src={foxSmall.src}
-    width={foxSmall.width}
-    height={foxSmall.height}
+    width={foxSmall.width / 2}
+    height={foxSmall.height / 2}
     loading="lazy"
     decoding="async"
     alt="A fox, curled up, asleep in the grass"
@@ -58,29 +77,16 @@ import foxSmall from './_imgs/fox-small.avif';
 
 Images combine well with `<Breakout>`.
 
-When you do this, because of the range of widths, it's a good idea to use `srcset`. Because this is MDX, you can embed JavaScript to dynamically generate the `srcset`.
+Because a breakout image displays at many widths, give `<Img>` the folder of sizes from `import.meta.glob`. It sorts them into a `srcset` with `sizes="auto"`, and shows the largest at half its pixel size.
 
 Once an image meets the card's sides, as this one does at every width, its corners go square. Every other image on this page keeps its rounded corners, because none of them reach the edges.
 
 ```mdx example
 import Breakout from '~/components/Breakout';
 
-export const foxes = Object.values(
-  import.meta.glob('./_imgs/fox-breakout/*.avif', {
-    eager: true,
-    import: 'default',
-  }),
-).sort((a, b) => a.width - b.width);
-export const largestFox = foxes.at(-1);
-
 <Breakout>
-  <img
-    srcset={foxes.map((fox) => `${fox.src} ${fox.width}w`).join(', ')}
-    sizes="auto"
-    width={largestFox.width / 2}
-    height={largestFox.height / 2}
-    loading="lazy"
-    decoding="async"
+  <Img
+    src={import.meta.glob('./_imgs/fox-breakout/*.avif')}
     alt="A fox, curled up, asleep in the grass"
   />
 </Breakout>
@@ -91,23 +97,10 @@ export const largestFox = foxes.at(-1);
 A caption under a breakout image is inset from the card's edge and kept to a readable width.
 
 ```mdx example
-export const foxesWithCaption = Object.values(
-  import.meta.glob('./_imgs/fox-breakout/*.avif', {
-    eager: true,
-    import: 'default',
-  }),
-).sort((a, b) => a.width - b.width);
-export const largestFoxWithCaption = foxesWithCaption.at(-1);
-
 <Breakout>
   <figure>
-    <img
-      srcset={foxesWithCaption.map((fox) => `${fox.src} ${fox.width}w`).join(', ')}
-      sizes="auto"
-      width={largestFoxWithCaption.width / 2}
-      height={largestFoxWithCaption.height / 2}
-      loading="lazy"
-      decoding="async"
+    <Img
+      src={import.meta.glob('./_imgs/fox-breakout/*.avif')}
       alt="A fox, curled up, asleep in the grass"
     />
     <figcaption>Caption is here. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis.</figcaption>
@@ -115,12 +108,15 @@ export const largestFoxWithCaption = foxesWithCaption.at(-1);
 </Breakout>
 ```
 
-Here's one where the image doesn't reach the edge at bigger widths:
+Here's one where the image doesn't reach the edge at bigger widths. The glob stops at the 2000px file, so it is shown at most 1000px wide:
 
 ```mdx example
 <Breakout>
   <figure>
-    ![A fox, curled up, asleep in the grass](./_imgs/fox-breakout/fox-2000.avif)
+    <Img
+      src={import.meta.glob('./_imgs/fox-breakout/fox-{800,1200,1600,2000}.avif')}
+      alt="A fox, curled up, asleep in the grass"
+    />
     <figcaption>Caption is here. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis.</figcaption>
   </figure>
 </Breakout>

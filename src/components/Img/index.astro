@@ -1,0 +1,122 @@
+---
+/**
+ * An image for prose, from an imported file or a folder of sizes, with the
+ * attributes every prose image wants filled in.
+ *
+ * `src` is either one image or the result of `import.meta.glob` over several
+ * sizes of the same one. The glob has to be called in the MDX file itself:
+ * Vite resolves it only when the pattern is a literal, relative to the file
+ * that calls it, so this component can take the result but never the path.
+ * Every shape the glob returns is accepted — lazy loaders, eager modules, or
+ * `import: 'default'` values — so a bare `import.meta.glob('./fox/*.avif')`
+ * is enough. The one catch is Vite's: a lazy glob in a file that also imports
+ * one of the same images statically logs an `INEFFECTIVE_DYNAMIC_IMPORT`
+ * warning. It is harmless, and `{ eager: true }` silences it. The sizes are
+ * sorted by width here, and become the `srcset`.
+ *
+ * Without a `width` and `height`, the largest image is shown at half its pixel
+ * size — the same 2x rule `ProseImage` applies to a markdown image, which it
+ * does by rendering this. With one of them, the other follows the aspect
+ * ratio.
+ *
+ * `sizes` defaults to `auto`, which is only valid on a lazy-loaded image, so
+ * an eager image with a `srcset` has to say its own `sizes` — the build fails
+ * rather than emit one the browser would ignore.
+ *
+ * `noRounding` is for an image whose shape is part of the file, such as a
+ * screenshot with its window's corners. It adds `no-rounding`, which
+ * `prose.css` excludes from the radius it gives prose images; a hand-written
+ * `<img>` can carry the class itself.
+ *
+ * Renders a plain `<img>` rather than Astro's `<Image>`: the image service is
+ * passthrough, so `<Image>` would only copy the file under a second name.
+ */
+import type { ImageMetadata } from 'astro';
+import type { HTMLAttributes } from 'astro/types';
+
+type ImageModule = ImageMetadata | { default: ImageMetadata };
+type GlobResult = Record<string, ImageModule | (() => Promise<ImageModule>)>;
+
+type Props = Omit<
+  HTMLAttributes<'img'>,
+  'src' | 'srcset' | 'alt' | 'width' | 'height'
+> & {
+  src: ImageMetadata | GlobResult;
+  alt: string;
+  width?: number | undefined;
+  height?: number | undefined;
+  /** For an image whose own shape, such as baked-in corners, should be kept. */
+  noRounding?: boolean | undefined;
+};
+
+const {
+  src,
+  alt,
+  width,
+  height,
+  noRounding,
+  class: className,
+  loading = 'lazy',
+  decoding = 'async',
+  sizes,
+  ...attrs
+} = Astro.props;
+
+function isImageMetadata(value: unknown): value is ImageMetadata {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'src' in value &&
+    typeof value.src === 'string' &&
+    'width' in value &&
+    typeof value.width === 'number'
+  );
+}
+
+async function resolve(
+  entry: ImageModule | (() => Promise<ImageModule>),
+): Promise<ImageMetadata> {
+  const module_ = typeof entry === 'function' ? await entry() : entry;
+  return isImageMetadata(module_) ? module_ : module_.default;
+}
+
+const resolved = isImageMetadata(src)
+  ? [src]
+  : await Promise.all(Object.values(src).map((entry) => resolve(entry)));
+const images = resolved.toSorted((a, b) => a.width - b.width);
+
+const largest = images.at(-1);
+if (!largest) {
+  throw new Error(`<Img alt="${alt}">: the glob matched no images.`);
+}
+
+const srcset =
+  images.length > 1
+    ? images.map((image) => `${image.src} ${String(image.width)}w`).join(', ')
+    : undefined;
+
+if (srcset && loading !== 'lazy' && !sizes) {
+  throw new Error(
+    `<Img alt="${alt}">: an image with several sizes that isn't lazy-loaded needs a \`sizes\`, because \`sizes="auto"\` only works with \`loading="lazy"\`.`,
+  );
+}
+
+const aspectRatio = largest.width / largest.height;
+const displayWidth =
+  width ??
+  Math.round(height === undefined ? largest.width / 2 : height * aspectRatio);
+const displayHeight = height ?? Math.round(displayWidth / aspectRatio);
+---
+
+<img
+  src={largest.src}
+  srcset={srcset}
+  sizes={srcset ? (sizes ?? 'auto') : sizes}
+  width={displayWidth}
+  height={displayHeight}
+  loading={loading}
+  decoding={decoding}
+  alt={alt}
+  class:list={[className, noRounding && 'no-rounding']}
+  {...attrs}
+/>

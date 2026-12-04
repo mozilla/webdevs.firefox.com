@@ -43,9 +43,35 @@ To add a caption, wrap the image in a `<figure>` and put a `<figcaption>` after 
 
 An image or code block that reaches the sides of the article's card loses its rounded corners automatically, as one in a `<Breakout>` does.
 
+### The `Img` component
+
+When the markdown form doesn't do enough, import the file and use `<Img>`. Like a markdown image, it is shown at half its pixel size and lazy-loaded. It needs no `<p>` around it.
+
+```mdx
+import Img from '~/components/Img';
+import screenshot from './_imgs/screenshot.avif';
+
+<Img src={screenshot} alt="…" noRounding />
+```
+
+`noRounding` is for an image whose corners are part of the file, such as a screenshot of a window, so they aren't rounded again.
+
+An image in a `<Breakout>` displays at many widths, so supply it at several sizes. Put them in a folder and pass the folder to `src` with `import.meta.glob`. `<Img>` turns them into a `srcset` with `sizes="auto"`, and shows the largest at half its size:
+
+```mdx
+import Breakout from '~/components/Breakout';
+import Img from '~/components/Img';
+
+<Breakout>
+  <Img src={import.meta.glob('./_imgs/fox/*.avif')} alt="…" />
+</Breakout>
+```
+
+`width` and `height` override the halving; give one and the other follows the image's shape. Any other `<img>` attribute is passed through. If you set `loading="eager"` on a multi-size image, give it a `sizes` too, because `sizes="auto"` only works on lazy images.
+
 ### Writing the `<img>` yourself
 
-When the markdown form doesn't fit, such as when you need `srcset` or `<picture>`, import the file and write the element. It renders exactly as written: nothing halves its size. Wrap it in a `<p>` so it gets the same spacing as a markdown image:
+For anything `<Img>` doesn't cover, such as `<picture>`, write the element. It renders exactly as written: nothing halves its size. Wrap it in a `<p>` so it gets the same spacing as a markdown image, and add `class="no-rounding"` if it shouldn't be rounded:
 
 ```mdx
 import fox from './_imgs/fox.avif';
@@ -60,29 +86,6 @@ import fox from './_imgs/fox.avif';
     alt="…"
   />
 </p>
-```
-
-An image in a `<Breakout>` displays at many widths, so give it a `srcset` of several sizes, with `sizes="auto"`, which works because it is lazy-loaded. Top-level code in MDX has to be an `export`, and `import.meta.glob` collects a folder of sizes without an import for each:
-
-```mdx
-import Breakout from '~/components/Breakout';
-
-export const foxes = Object.values(
-  import.meta.glob('./_imgs/fox/*.avif', { eager: true, import: 'default' }),
-).sort((a, b) => a.width - b.width);
-export const largestFox = foxes.at(-1);
-
-<Breakout>
-  <img
-    srcset={foxes.map((fox) => `${fox.src} ${fox.width}w`).join(', ')}
-    sizes="auto"
-    width={largestFox.width / 2}
-    height={largestFox.height / 2}
-    loading="lazy"
-    decoding="async"
-    alt="…"
-  />
-</Breakout>
 ```
 
 ## Tables
@@ -173,13 +176,14 @@ import Note from '~/components/Note';
 
 Lets a figure or video run wider than the text, up to the full width of the article panel. Use it only at the top level of an article, not inside a list or table.
 
-A `<figure>` works inside it too. Its caption starts where the image does, is inset from the card's edge when the image reaches it, and is kept to a readable width.
+An image in it should be an [`<Img>`](#the-img-component) with several sizes. A `<figure>` works inside it too. Its caption starts where the image does, is inset from the card's edge when the image reaches it, and is kept to a readable width.
 
 ```mdx
 import Breakout from '~/components/Breakout';
+import Img from '~/components/Img';
 
 <Breakout>
-  <img src="…" alt="…" />
+  <Img src={import.meta.glob('./_imgs/fox/*.avif')} alt="…" />
 </Breakout>
 ```
 

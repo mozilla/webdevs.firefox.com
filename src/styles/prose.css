@@ -42,7 +42,11 @@
   figure,
   .table-scroll,
   hr,
-  footer {
+  footer,
+  /* An image written as a component or JSX has no paragraph around it, so it
+     takes the paragraph's spacing itself. Only at the top level: anywhere
+     else, what contains it does the spacing. */
+  :scope > img {
     margin-block: var(--space-40);
   }
 
@@ -353,11 +357,14 @@
    * the vertical one stay a plain length — a percentage there would be of the
    * height.
    *
+   * `no-rounding` is for an image whose shape is part of the file, such as a
+   * screenshot with its window's corners; `Img`'s `noRounding` adds it.
+   *
    * The slack is for subpixel rounding inside the panel. Outside one, a
    * classic scrollbar is counted by `100vw` and unreachable, so a flush
    * element there stays rounded; only `ArticleLayout` renders prose today.
    */
-  img,
+  img:not(.no-rounding),
   .code-block {
     border-radius: clamp(
         0rem,
@@ -614,7 +621,7 @@
    * shared with code blocks below.
    */
   img {
-    margin: 0 auto;
+    margin-inline: auto;
   }
 
   /*
