@@ -54,7 +54,7 @@ import screenshot from './_imgs/screenshot.avif';
 <Img src={screenshot} alt="…" noRounding />
 ```
 
-`noRounding` is for an image whose corners are part of the file, such as a screenshot of a window, so they aren't rounded again.
+`noRounding` is for an image whose corners are part of the file, such as a screenshot of a window, so they aren't rounded again. `shadow` adds a drop shadow that follows the image's shape, transparent corners included.
 
 An image in a `<Breakout>` displays at many widths, so supply it at several sizes. Put them in a folder and pass the folder to `src` with `import.meta.glob`. `<Img>` turns them into a `srcset` with `sizes="auto"`, and shows the largest at half its size:
 
@@ -65,6 +65,12 @@ import Img from '~/components/Img';
 <Breakout>
   <Img src={import.meta.glob('./_imgs/fox/*.avif')} alt="…" />
 </Breakout>
+```
+
+`darkSrc` gives an image to show when the reader's system is in dark mode, in the same forms as `src`:
+
+```mdx
+<Img src={light} darkSrc={dark} alt="…" />
 ```
 
 `width` and `height` override the halving; give one and the other follows the image's shape. Any other `<img>` attribute is passed through. If you set `loading="eager"` on a multi-size image, give it a `sizes` too, because `sizes="auto"` only works on lazy images.

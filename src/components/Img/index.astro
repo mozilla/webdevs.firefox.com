@@ -28,6 +28,20 @@
  * `prose.css` excludes from the radius it gives prose images; a hand-written
  * `<img>` can carry the class itself.
  *
+ * `darkSrc` takes the same forms as `src`, and wraps the image in a
+ * `<picture>` whose `<source>` matches `prefers-color-scheme: dark`. That is
+ * the system's scheme, not the page's — an image inside a subtree that pins
+ * its own `color-scheme` still follows the system. The `<source>` carries its
+ * own `width` and `height`, so a dark image of a different shape reserves its
+ * own box. The `img` is still the element that is styled and rounded, and
+ * `prose.css` spaces a top-level `picture` the way it would the bare image.
+ *
+ * `shadow` adds a drop shadow. It is a `filter` rather than a `box-shadow` so
+ * it follows the image's alpha, which matters for exactly the screenshots
+ * `noRounding` is for: a window with transparent corners casts a rounded
+ * shadow, not a square one. Unlike `no-rounding` it lives here rather than in
+ * `prose.css`, since nothing else there depends on it.
+ *
  * Renders a plain `<img>` rather than Astro's `<Image>`: the image service is
  * passthrough, so `<Image>` would only copy the file under a second name.
  */
@@ -45,8 +59,12 @@ type Props = Omit<
   alt: string;
   width?: number | undefined;
   height?: number | undefined;
+  /** Shown instead when the system is in dark mode. Same forms as `src`. */
+  darkSrc?: ImageMetadata | GlobResult | undefined;
   /** For an image whose own shape, such as baked-in corners, should be kept. */
   noRounding?: boolean | undefined;
+  /** A soft shadow under the image, following its shape. */
+  shadow?: boolean | undefined;
 };
 
 const {
@@ -54,7 +72,9 @@ const {
   alt,
   width,
   height,
+  darkSrc,
   noRounding,
+  shadow,
   class: className,
   loading = 'lazy',
   decoding = 'async',
@@ -80,43 +100,94 @@ async function resolve(
   return isImageMetadata(module_) ? module_ : module_.default;
 }
 
-const resolved = isImageMetadata(src)
-  ? [src]
-  : await Promise.all(Object.values(src).map((entry) => resolve(entry)));
-const images = resolved.toSorted((a, b) => a.width - b.width);
-
-const largest = images.at(-1);
-if (!largest) {
-  throw new Error(`<Img alt="${alt}">: the glob matched no images.`);
+/** One image's sizes, smallest first, and the `srcset` they make. */
+async function sources(source: ImageMetadata | GlobResult) {
+  const resolved = isImageMetadata(source)
+    ? [source]
+    : await Promise.all(Object.values(source).map((entry) => resolve(entry)));
+  const images = resolved.toSorted((a, b) => a.width - b.width);
+  const largest = images.at(-1);
+  if (!largest) {
+    throw new Error(`<Img alt="${alt}">: the glob matched no images.`);
+  }
+  const srcset =
+    images.length > 1
+      ? images.map((image) => `${image.src} ${String(image.width)}w`).join(', ')
+      : undefined;
+  return { largest, srcset };
 }
 
-const srcset =
-  images.length > 1
-    ? images.map((image) => `${image.src} ${String(image.width)}w`).join(', ')
-    : undefined;
+/* Half the image's pixel size, unless a width or height is given, in which
+   case the other follows the aspect ratio. */
+function dimensions(
+  image: ImageMetadata,
+  givenWidth: number | undefined,
+  givenHeight?: number,
+) {
+  const aspectRatio = image.width / image.height;
+  const displayWidth =
+    givenWidth ??
+    Math.round(
+      givenHeight === undefined ? image.width / 2 : givenHeight * aspectRatio,
+    );
+  const displayHeight = givenHeight ?? Math.round(displayWidth / aspectRatio);
+  return { width: displayWidth, height: displayHeight };
+}
 
-if (srcset && loading !== 'lazy' && !sizes) {
+const light = await sources(src);
+const dark = darkSrc && (await sources(darkSrc));
+
+if (loading !== 'lazy' && !sizes && (light.srcset || dark?.srcset)) {
   throw new Error(
     `<Img alt="${alt}">: an image with several sizes that isn't lazy-loaded needs a \`sizes\`, because \`sizes="auto"\` only works with \`loading="lazy"\`.`,
   );
 }
 
-const aspectRatio = largest.width / largest.height;
-const displayWidth =
-  width ??
-  Math.round(height === undefined ? largest.width / 2 : height * aspectRatio);
-const displayHeight = height ?? Math.round(displayWidth / aspectRatio);
+const lightSize = dimensions(light.largest, width, height);
+/* The dark image takes the light one's width and keeps its own aspect ratio,
+   so a pair that differs slightly in shape still reserves the right box. */
+const darkSize = dark && dimensions(dark.largest, lightSize.width);
+
+/* `sizes` defaults to `auto` only where there is a `srcset` for it to choose
+   from. */
+const sizesFor = (srcset: string | undefined) =>
+  srcset ? (sizes ?? 'auto') : sizes;
+
+const img = {
+  src: light.largest.src,
+  srcset: light.srcset,
+  sizes: sizesFor(light.srcset),
+  ...lightSize,
+  loading,
+  decoding,
+  alt,
+  class:
+    [className, noRounding && 'no-rounding', shadow && 'shadow']
+      .filter(Boolean)
+      .join(' ') || undefined,
+  ...attrs,
+};
 ---
 
-<img
-  src={largest.src}
-  srcset={srcset}
-  sizes={srcset ? (sizes ?? 'auto') : sizes}
-  width={displayWidth}
-  height={displayHeight}
-  loading={loading}
-  decoding={decoding}
-  alt={alt}
-  class:list={[className, noRounding && 'no-rounding']}
-  {...attrs}
-/>
+{/* Only a dark variant needs the `picture`; otherwise the `img` stands alone,
+    as markdown's would. */}
+{dark && darkSize ? (
+  <picture>
+    <source
+      media="(prefers-color-scheme: dark)"
+      srcset={dark.srcset ?? dark.largest.src}
+      sizes={sizesFor(dark.srcset)}
+      width={darkSize.width}
+      height={darkSize.height}
+    />
+    <img {...img} />
+  </picture>
+) : (
+  <img {...img} />
+)}
+
+<style>
+  .shadow {
+    filter: drop-shadow(0 0.25rem 0.5rem rgb(0 0 0 / 0.2));
+  }
+</style>

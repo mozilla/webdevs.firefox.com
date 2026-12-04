@@ -44,9 +44,10 @@
   hr,
   footer,
   /* An image written as a component or JSX has no paragraph around it, so it
-     takes the paragraph's spacing itself. Only at the top level: anywhere
-     else, what contains it does the spacing. */
-  :scope > img {
+     takes the paragraph's spacing itself — or its `picture` does, for an
+     `Img` with a `darkSrc`. Only at the top level: anywhere else, what
+     contains it does the spacing. */
+  :scope > :is(img, picture) {
     margin-block: var(--space-40);
   }
 

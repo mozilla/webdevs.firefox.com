@@ -39,8 +39,15 @@ Every markdown image displays at half its pixel width and height, so supply imag
 
 When markdown's image syntax doesn't do enough, use `<Img>`. Like a markdown image, it is shown at half its pixel size, and it's lazy-loaded. It sits at the top level without a paragraph around it.
 
+First, import it:
+
 ```mdx example
 import Img from '~/components/Img';
+```
+
+Then. use it:
+
+```mdx example
 import foxSmall from './_imgs/fox-small.avif';
 
 <Img src={foxSmall} alt="A fox, curled up, asleep in the grass" />
@@ -56,6 +63,28 @@ import firefoxAbout from './_imgs/firefox-about.avif';
 <Img src={firefoxAbout} alt="The About Firefox Nightly window, showing version 163.0a1" noRounding />
 ```
 
+## Shadows
+
+`shadow` adds a drop shadow that follows the image's shape, so a screenshot with transparent corners gets rounded shadow corners too.
+
+This is useful for screenshots that are light in color, as the shadow helps them stand out against the background in the light theme.
+
+```mdx example
+import mdnLight from './_imgs/mdn-light.avif';
+
+<Img src={mdnLight} alt="MDN's reference page for the img element, open in Firefox" noRounding shadow />
+```
+
+## Light and dark images
+
+`darkSrc` gives an image to show instead when the system is in dark mode. It takes the same forms as `src`.
+
+```mdx example
+import mdnDark from './_imgs/mdn-dark.avif';
+
+<Img src={mdnLight} darkSrc={mdnDark} alt="MDN's reference page for the img element, open in Firefox" noRounding shadow />
+```
+
 ## Manual images
 
 For anything `<Img>` doesn't cover, such as `<picture>`, write the element yourself. Wrap it in a `<p>` so it gets the same spacing as a markdown image.
@@ -64,8 +93,8 @@ For anything `<Img>` doesn't cover, such as `<picture>`, write the element yours
 <p>
   <img
     src={foxSmall.src}
-    width={foxSmall.width / 2}
-    height={foxSmall.height / 2}
+    width={foxSmall.width}
+    height={foxSmall.height}
     loading="lazy"
     decoding="async"
     alt="A fox, curled up, asleep in the grass"
@@ -73,7 +102,7 @@ For anything `<Img>` doesn't cover, such as `<picture>`, write the element yours
 </p>
 ```
 
-## Breakout
+## Breakout & responsive images
 
 Images combine well with `<Breakout>`.
 
