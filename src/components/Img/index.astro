@@ -19,9 +19,20 @@
  * does by rendering this. With one of them, the other follows the aspect
  * ratio.
  *
- * `sizes` defaults to `auto`, which is only valid on a lazy-loaded image, so
- * an eager image with a `srcset` has to say its own `sizes` — the build fails
- * rather than emit one the browser would ignore.
+ * `sizes` is required whenever there is a `srcset`, and the build fails
+ * without one. It takes one of two names rather than a media list, since
+ * prose only has two widths an image can be laid out at:
+ *
+ * - `content`, for the prose column. `CONTENT_SIZES` spells out that column's
+ *   width at each of `ArticleLayout`'s breakpoints, so it has to change when
+ *   they do. An image in a `Note` or a list is a little narrower than this,
+ *   which only means a slightly larger file is picked.
+ * - `100vw`, for a `Breakout`, which reaches the card's edges and so is never
+ *   wider than the viewport.
+ *
+ * `sizes="auto"` would make this unnecessary for lazy images, but Safari
+ * hasn't shipped it. Once it has, `sizes` can become optional for a lazy
+ * image and default to `auto`, staying required for an eager one.
  *
  * `noRounding` is for an image whose shape is part of the file, such as a
  * screenshot with its window's corners. It adds `no-rounding`, which
@@ -53,12 +64,17 @@ type GlobResult = Record<string, ImageModule | (() => Promise<ImageModule>)>;
 
 type Props = Omit<
   HTMLAttributes<'img'>,
-  'src' | 'srcset' | 'alt' | 'width' | 'height'
+  'src' | 'srcset' | 'sizes' | 'alt' | 'width' | 'height'
 > & {
   src: ImageMetadata | GlobResult;
   alt: string;
   width?: number | undefined;
   height?: number | undefined;
+  /**
+   * The width the image is laid out at: the prose column, or a breakout's
+   * full width. Required when `src` or `darkSrc` has several sizes.
+   */
+  sizes?: 'content' | '100vw' | undefined;
   /** Shown instead when the system is in dark mode. Same forms as `src`. */
   darkSrc?: ImageMetadata | GlobResult | undefined;
   /** For an image whose own shape, such as baked-in corners, should be kept. */
@@ -137,9 +153,9 @@ function dimensions(
 const light = await sources(src);
 const dark = darkSrc && (await sources(darkSrc));
 
-if (loading !== 'lazy' && !sizes && (light.srcset || dark?.srcset)) {
+if (!sizes && (light.srcset || dark?.srcset)) {
   throw new Error(
-    `<Img alt="${alt}">: an image with several sizes that isn't lazy-loaded needs a \`sizes\`, because \`sizes="auto"\` only works with \`loading="lazy"\`.`,
+    `<Img alt="${alt}">: an image with several sizes needs \`sizes="content"\` or \`sizes="100vw"\`.`,
   );
 }
 
@@ -148,10 +164,16 @@ const lightSize = dimensions(light.largest, width, height);
    so a pair that differs slightly in shape still reserves the right box. */
 const darkSize = dark && dimensions(dark.largest, lightSize.width);
 
-/* `sizes` defaults to `auto` only where there is a `srcset` for it to choose
-   from. */
+/* The prose column's width, as `ArticleLayout` lays it out: the card is
+   full-bleed with a 16 inset either side below 30rem, the inset is 24 from
+   there, and the column reaches its 43.5rem cap once 43.5 + 2 × 1.5 fits. The
+   card's own gutter, from 51rem, arrives after the cap, so it never shows. */
+const CONTENT_SIZES =
+  '(width >= 46.5rem) 43.5rem, (width >= 30rem) calc(100vw - 3rem), calc(100vw - 2rem)';
+const sizesValue = sizes === 'content' ? CONTENT_SIZES : sizes;
+/* `sizes` is only emitted where there is a `srcset` for it to choose from. */
 const sizesFor = (srcset: string | undefined) =>
-  srcset ? (sizes ?? 'auto') : sizes;
+  srcset ? sizesValue : undefined;
 
 const img = {
   src: light.largest.src,

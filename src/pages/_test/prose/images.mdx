@@ -106,7 +106,7 @@ For anything `<Img>` doesn't cover, such as `<picture>`, write the element yours
 
 Images combine well with `<Breakout>`.
 
-Because a breakout image displays at many widths, give `<Img>` the folder of sizes from `import.meta.glob`. It sorts them into a `srcset` with `sizes="auto"`, and shows the largest at half its pixel size.
+Because a breakout image displays at many widths, give `<Img>` the folder of sizes from `import.meta.glob`. It sorts them into a `srcset`, and shows the largest at half its pixel size. A multi-size image needs a `sizes`: `sizes="100vw"` for a breakout, or `sizes="content"` for one in the prose column.
 
 Once an image meets the card's sides, as this one does at every width, its corners go square. Every other image on this page keeps its rounded corners, because none of them reach the edges.
 
@@ -117,6 +117,7 @@ import Breakout from '~/components/Breakout';
   <Img
     src={import.meta.glob('./_imgs/fox-breakout/*.avif')}
     alt="A fox, curled up, asleep in the grass"
+    sizes="100vw"
   />
 </Breakout>
 ```
@@ -131,6 +132,7 @@ A caption under a breakout image is inset from the card's edge and kept to a rea
     <Img
       src={import.meta.glob('./_imgs/fox-breakout/*.avif')}
       alt="A fox, curled up, asleep in the grass"
+      sizes="100vw"
     />
     <figcaption>Caption is here. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis.</figcaption>
   </figure>
@@ -145,6 +147,7 @@ Here's one where the image doesn't reach the edge at bigger widths. The glob sto
     <Img
       src={import.meta.glob('./_imgs/fox-breakout/fox-{800,1200,1600,2000}.avif')}
       alt="A fox, curled up, asleep in the grass"
+      sizes="100vw"
     />
     <figcaption>Caption is here. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate libero et velit interdum, ac aliquet odio mattis.</figcaption>
   </figure>

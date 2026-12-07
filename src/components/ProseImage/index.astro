@@ -33,7 +33,9 @@ import { Image } from 'astro:assets';
 import type { HTMLAttributes } from 'astro/types';
 import Img from '~/components/Img/index.astro';
 
-type Props = Omit<HTMLAttributes<'img'>, 'src' | 'alt'> & {
+/* No `sizes`: a markdown image is one file, so it never has a `srcset` for
+   one to apply to, and `Img` takes only its own two names for it. */
+type Props = Omit<HTMLAttributes<'img'>, 'src' | 'alt' | 'sizes'> & {
   src: ImageMetadata | string;
   alt?: string | undefined;
   inferSize?: boolean | undefined;
