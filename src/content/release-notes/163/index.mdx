@@ -2,7 +2,7 @@
 
 import Note from '~/components/Note';
 
-This article provides information about the changes in Firefox 163 that affect developers. Firefox 163 is the current [Nightly version of Firefox](https://www.firefox.com/en-US/channel/desktop/#nightly) and ships on [January 12, 2027](https://whattrainisitnow.com/release/?version=163).
+This article provides information about the changes in Firefox 163 that affect developers. Firefox 163 is the current [Beta version of Firefox](https://www.firefox.com/en-US/channel/desktop/#beta) and ships on [January 12, 2027](https://whattrainisitnow.com/release/?version=163).
 
 <Note>
   The release notes for this Firefox version are still a work in progress.
@@ -28,7 +28,9 @@ This article provides information about the changes in Firefox 163 that affect d
 
 {/* #### Removals */}
 
-{/* ### CSS */}
+### CSS
+
+- The [`ident()`](https://developer.mozilla.org/en-US/docs/Web/CSS/ident_function) function is now supported. It builds a CSS identifier by joining strings, integers, and other identifiers, so you can construct values such as [`view-transition-name`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/view-transition-name) or [`anchor-name`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/anchor-name) dynamically, for example from [`attr()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/attr) or [`sibling-index()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/sibling-index). ([Firefox bug 2096355](https://bugzil.la/2096355)).
 
 {/* #### Removals */}
 
@@ -38,7 +40,9 @@ This article provides information about the changes in Firefox 163 that affect d
 
 {/* #### Removals */}
 
-{/* ### HTTP */}
+### HTTP
+
+- Stylesheets loaded using the [`Link`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Link) header with `rel=stylesheet` now respect the `crossorigin` parameter, so they are fetched using [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) in the same way as a [`<link>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link) element with the [`crossorigin`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/crossorigin) attribute. ([Firefox bug 2096556](https://bugzil.la/2096556)).
 
 {/* #### Removals */}
 
@@ -46,11 +50,17 @@ This article provides information about the changes in Firefox 163 that affect d
 
 {/* #### Removals */}
 
-{/* ### APIs */}
+### APIs
+
+- The [`drag`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/drag_event) event now reports the pointer's coordinates in its [`clientX`](https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/clientX), [`clientY`](https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/clientY), [`screenX`](https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/screenX), [`screenY`](https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/screenY), and related properties, instead of always `0`, matching other browsers. ([Firefox bug 505521](https://bugzil.la/505521)).
+- The [`IntersectionObserver.delay`](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/delay) property and the [`delay`](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/IntersectionObserver#delay) option of the [`IntersectionObserver()`](https://developer.mozilla.org/en-US/docs/Web/API/IntersectionObserver/IntersectionObserver) constructor are now supported. They set the minimum time in milliseconds between notifications for a given target, so you can limit how often the observer reports changes, for example while the page is scrolling. ([Firefox bug 2067944](https://bugzil.la/2067944)).
+- The [WebGPU](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) `texture-component-swizzle` feature is now supported (see [`GPUSupportedFeatures`](https://developer.mozilla.org/en-US/docs/Web/API/GPUSupportedFeatures)). When it is enabled on a device, the [`swizzle`](https://developer.mozilla.org/en-US/docs/Web/API/GPUTexture/createView#swizzle) option of [`GPUTexture.createView()`](https://developer.mozilla.org/en-US/docs/Web/API/GPUTexture/createView) can rearrange or replace a texture's red, green, blue, and alpha channels when a shader reads the view. ([Firefox bug 2005065](https://bugzil.la/2005065)).
 
 {/* #### DOM */}
 
-{/* #### Media, WebRTC, and Web Audio */}
+#### Media, WebRTC, and Web Audio
+
+- The [`performance`](https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletGlobalScope/performance) property of [`AudioWorkletGlobalScope`](https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletGlobalScope) is now supported. It returns a [`WorkletPerformance`](https://developer.mozilla.org/en-US/docs/Web/API/WorkletPerformance) object whose [`now()`](https://developer.mozilla.org/en-US/docs/Web/API/Performance/now) method gives audio worklet code a high-resolution timestamp, on the same timeline as [`performance.now()`](https://developer.mozilla.org/en-US/docs/Web/API/Performance/now) in the window that created the audio context. ([Firefox bug 2001624](https://bugzil.la/2001624)).
 
 {/* #### Removals */}
 
@@ -75,3 +85,15 @@ This article provides information about the changes in Firefox 163 that affect d
 ## Experimental web features
 
 These features are shipping in Firefox 163 but are disabled by default. To experiment with them, search for the appropriate preference on the `about:config` page and set it to `true`. You can find more such features on the [Experimental features](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Experimental_features) page.
+
+- **AAC audio in Media Source Extensions** (Nightly): `media.mediasource.aac.enabled`
+
+  [Media Source Extensions](https://developer.mozilla.org/en-US/docs/Web/API/Media_Source_Extensions_API) now support ADTS AAC audio (the `audio/aac` MIME type), so raw AAC streams can be passed to [`MediaSource.isTypeSupported()`](https://developer.mozilla.org/en-US/docs/Web/API/MediaSource/isTypeSupported_static) and [`MediaSource.addSourceBuffer()`](https://developer.mozilla.org/en-US/docs/Web/API/MediaSource/addSourceBuffer) and appended to a [`SourceBuffer`](https://developer.mozilla.org/en-US/docs/Web/API/SourceBuffer) without first being repackaged as fragmented MP4. [`MediaCapabilities.decodingInfo()`](https://developer.mozilla.org/en-US/docs/Web/API/MediaCapabilities/decodingInfo) also accepts `audio/aac` for `media-source` configurations. ([Firefox bug 1698881](https://bugzil.la/1698881)).
+
+- **`line-clamp` CSS property** (Nightly): `layout.css.line-clamp.enabled`
+
+  The unprefixed [`line-clamp`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/line-clamp) property is now enabled by default in Nightly. It limits a block's content to a number of lines, to the height of its container (`auto`), or to the smaller of the two, and can show an ellipsis, a custom `<string>`, or nothing (`no-ellipsis`) where the content is cut off. Support is partial: some layout cases, particularly height-based clamping with `auto`, don't work yet. The prefixed `-webkit-line-clamp` property is now an alias of `line-clamp`. ([Firefox bug 2092739](https://bugzil.la/2092739)).
+
+- **`runScripts` option for `setHTMLUnsafe()`** (Nightly): `dom.element.set-html-unsafe.run-scripts.enabled`
+
+  The `runScripts` option of [`Element.setHTMLUnsafe()`](https://developer.mozilla.org/en-US/docs/Web/API/Element/setHTMLUnsafe) and [`ShadowRoot.setHTMLUnsafe()`](https://developer.mozilla.org/en-US/docs/Web/API/ShadowRoot/setHTMLUnsafe) is now supported. When it's set to `true`, [`<script>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script) elements in the inserted HTML are run. ([Firefox bug 2074433](https://bugzil.la/2074433)).
