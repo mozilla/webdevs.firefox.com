@@ -29,6 +29,18 @@ const releaseNotes = defineCollection({
 });
 
 /**
+ * MDN's experimental features page, rendered at `/experiments/`. One entry,
+ * `index`, imported by `pnpm run import:experimental-features`.
+ *
+ * A collection rather than a plain MDX import for the typed `title`, and so
+ * the page renders through `render()` the same way a release note does.
+ */
+const experiments = defineCollection({
+  loader: glob({ pattern: 'index.mdx', base: './src/content/experiments' }),
+  schema: z.object({ title: z.string() }),
+});
+
+/**
  * The prose specimens, rendered at `/test/prose/<id>/`.
  *
  * Gated like the test pages that render them. A collection is synced and
@@ -44,4 +56,4 @@ const specimens = defineCollection({
   schema: z.object({ title: z.string(), description: z.string() }),
 });
 
-export const collections = { releaseNotes, specimens };
+export const collections = { releaseNotes, experiments, specimens };

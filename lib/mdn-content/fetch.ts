@@ -3,7 +3,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 
 /**
- * Sparse-checks-out the parts of `mdn/content` the release-note import reads.
+ * Sparse-checks-out the parts of `mdn/content` the MDN imports read.
  *
  * A shallow, sparse clone is a few seconds and ~60 MB of git objects, so an
  * import refetches by default and the notes reflect upstream as it is now.
@@ -13,6 +13,12 @@ import path from 'node:path';
  */
 
 const CONTENT_REPO = 'https://github.com/mdn/content.git';
+
+/**
+ * Shared by every import, so `--use-cache` on one reuses the checkout another
+ * fetched.
+ */
+export const CACHE_DIR = path.join('node_modules', '.cache', 'mdn-content');
 
 /**
  * The sparse paths.

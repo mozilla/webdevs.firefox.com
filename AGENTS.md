@@ -23,7 +23,7 @@ pnpm is the package manager. Its version is pinned in `package.json`, and pnpm 1
 
 It is a consistency rule rather than a style one: CSS and the DOM are US-spelled (`color-scheme`, `currentColor`) and the token names built from them are too, so one spelling means a search for `color` finds the discussion as well as the declaration.
 
-MDN release notes imported into `src/content/release-notes/` are excluded: they are copied verbatim and the importer is re-runnable, so edits there would be overwritten.
+MDN content imported into `src/content/release-notes/` and `src/content/experiments/` is excluded: it is copied verbatim and the importers (`lib/release-notes/` and `lib/experimental-features/`, sharing `lib/mdn-content/`) are re-runnable, so edits there would be overwritten.
 
 **Don't hard-wrap markdown.** In `.md` and `.mdx` files each paragraph and list item is one line, and editors do the wrapping. `.prettierrc` sets `proseWrap: "never"` for them, so `pnpm format` unwraps anything written wrapped in `.md`. It does not touch `.mdx` (see "MDX is not formatted" below), so there it is on the author. A wrapped paragraph made every reflow a diff of the whole paragraph, and gave MDX continuation lines to misread: Prettier splits a continuation line that starts with an inline tag off into a block of its own.
 

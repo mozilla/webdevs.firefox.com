@@ -3,7 +3,8 @@ import { MDN_BASE, type Mdn } from './mdn.ts';
 import { parseMacros } from './parse.ts';
 
 /**
- * Converts one release note's markdown body to MDX.
+ * Converts one MDN page's markdown body to MDX — a release note, or the
+ * experimental features page.
  *
  * Line-wise, tracking fenced-code state so nothing inside a fence is touched.
  * No in-scope macro currently sits inside a fence, but the guard is free and
@@ -48,6 +49,25 @@ const DOC_LINK = /\]\((\/en-US\/docs\/[^)\s]+)\)/g;
 /** A release-note doc path, capturing version and anchor. */
 const RELEASE_NOTE_PATH =
   /^\/en-US\/docs\/Mozilla\/Firefox\/Releases\/(\d+(?:\.\d+)?)(?:\/([^#]+))?(#.*)?$/i;
+/** The experimental features page, capturing its anchor. */
+const EXPERIMENTAL_FEATURES_PATH =
+  /^\/en-US\/docs\/Mozilla\/Firefox\/Experimental_features\/?(#.*)?$/i;
+/** A same-page link in markdown: `](#anchor)`. */
+const ANCHOR_LINK = /\]\((#[^)\s]+)\)/g;
+
+/**
+ * Rewrites an MDN heading anchor as the id this site gives the same heading.
+ *
+ * MDN's slugger joins words with `_` (`#removed_interfaces`), while the
+ * site's headings get GitHub-style ids joined with `-`
+ * (`#removed-interfaces`). Both drop the same punctuation and keep hyphens,
+ * so swapping the separator is the whole difference for the headings these
+ * pages link to. Without it, every local anchor link lands at the top of the
+ * page instead of the section.
+ */
+export function localAnchor(anchor: string): string {
+  return anchor.toLowerCase().replaceAll('_', '-');
+}
 
 export function convertBody(body: string, options: ConvertOptions): Converted {
   const { mdn, file } = options;
@@ -58,8 +78,9 @@ export function convertBody(body: string, options: ConvertOptions): Converted {
   let hasNote = false;
 
   /**
-   * Rewrites a resolved MDN doc URL for output. In-scope release notes become
-   * local paths; everything else becomes an absolute MDN URL.
+   * Rewrites a resolved MDN doc URL for output. Pages this site imports —
+   * in-scope release notes and the experimental features page — become local
+   * paths; everything else becomes an absolute MDN URL.
    */
   const linkUrl = (documentUrl: string): string => {
     const resolved = mdn.resolve(documentUrl);
@@ -70,10 +91,13 @@ export function convertBody(body: string, options: ConvertOptions): Converted {
       // Out-of-scope versions stay on MDN — there is no local page to link to.
       if (year !== undefined) {
         const sub = subPage === undefined ? '' : `${subPage.toLowerCase()}/`;
-        return `/release-notes/${year}/${version}/${sub}${anchor}`;
+        return `/release-notes/${year}/${version}/${sub}${localAnchor(anchor)}`;
       }
     }
-    return MDN_BASE + resolved;
+    const experimental = EXPERIMENTAL_FEATURES_PATH.exec(resolved);
+    return experimental === null
+      ? MDN_BASE + resolved
+      : `/experiments/${localAnchor(experimental[1] ?? '')}`;
   };
 
   const context: MacroContext = { mdn, linkUrl };
@@ -312,9 +336,12 @@ function convertProse(
 
   // Prose links to MDN. Macro output is already absolute, so this only sees
   // links that were authored as doc paths.
-  const linked = expanded.replaceAll(DOC_LINK, (_, url: string) => {
-    return `](${context.linkUrl(url)})`;
-  });
+  const linked = expanded
+    .replaceAll(DOC_LINK, (_, url: string) => `](${context.linkUrl(url)})`)
+    .replaceAll(
+      ANCHOR_LINK,
+      (_, anchor: string) => `](${localAnchor(anchor)})`,
+    );
 
   return escapeBraces(escapeAutolinks(escapeBareAngles(linked)));
 }

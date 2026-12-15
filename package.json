@@ -30,7 +30,8 @@
     "astro": "astro",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "import:release-notes": "node lib/release-notes/import.ts"
+    "import:release-notes": "node lib/release-notes/import.ts",
+    "import:experimental-features": "node lib/experimental-features/import.ts"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -1,7 +1,8 @@
 import type { Mdn } from './mdn.ts';
 
 /**
- * Ports the 13 KumaScript macros the in-scope release notes use.
+ * Ports the 13 KumaScript macros the imported pages use — the in-scope release
+ * notes, and the experimental features page, which needs no others.
  *
  * The originals are EJS templates in `mdn/yari`, under
  * `kumascript/macros/*.ejs`; each macro below cites the file it came from.
