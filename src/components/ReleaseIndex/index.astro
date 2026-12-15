@@ -83,7 +83,6 @@ const formatDate = (date: Temporal.PlainDate): string =>
   )}
 
   <section class="by-year">
-    <h2>Releases by Year</h2>
     <p class="year-label">
       <span aria-hidden="true">// </span>
       {year}
@@ -476,11 +475,9 @@ const formatDate = (date: Temporal.PlainDate): string =>
    * Releases by year
    */
   .by-year {
-    margin-block-start: var(--space-80);
-
     /* The design's 120 below the cards. */
     @media (width >= 60rem) {
-      margin-block-start: 7.5rem;
+      margin-block-start: var(--space-40);
     }
 
     & h2 {
