@@ -60,6 +60,31 @@ for (const target of targets) {
           await page.evaluate(() => document.fonts.ready);
 
           /*
+           * `load` does not wait for a lazy image the browser hasn't chosen
+           * to fetch yet, and `Img` and markdown images are lazy by default
+           * — at `load`, most of `/test/prose/images/` is still unfetched in
+           * every browser. A `fullPage` capture doesn't trigger them either.
+           *
+           * Switching an image to eager starts its deferred fetch at once,
+           * per spec, and `decode()` then settles when the pixels are ready
+           * to paint, which `load` alone does not promise for
+           * `decoding="async"`. This runs after `load`, so it changes only
+           * when the images arrive, not what the page looks like once they
+           * have. A broken image rejects, and is shot as broken.
+           *
+           * A locator rather than `document.images`, because Playwright's
+           * CSS engine pierces open shadow roots and `document.images` only
+           * lists the document's own tree. Closed roots and iframes are out
+           * of reach of both; nothing here uses either.
+           */
+          await page
+            .locator('img')
+            .evaluateAll(async (images: HTMLImageElement[]) => {
+              for (const image of images) image.loading = 'eager';
+              await Promise.allSettled(images.map((image) => image.decode()));
+            });
+
+          /*
            * The key as path segments, not as one slashed string. Playwright
            * sanitizes a string name before using it as a file path, and
            * that turns every `/` into `-` — the baseline tree would come
