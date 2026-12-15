@@ -87,9 +87,18 @@
      that --leading-body covers. */
   /* title-lg is Mozilla Headline's Condensed SemiBold; Figma's -0.5 at 64px
      is -0.0078em. */
+  /* title-xl and title-md are also Condensed SemiBold. Figma gives both a
+     letter spacing of -0.5, which its generated CSS renders as -0.4px at 80
+     and -0.24px at 48: a percentage, so -0.005em. */
+  --text-title-xl: 5rem;
+  --leading-title-xl: 0.9;
+  --tracking-title-xl: -0.005em;
   --text-title-lg: 4rem;
   --leading-title-lg: 0.9;
   --tracking-title-lg: -0.0078em;
+  --text-title-md: 3rem;
+  --leading-title-md: 0.95;
+  --tracking-title-md: -0.005em;
   --text-title-sm: 2rem;
   --leading-title-sm: 1;
   --text-title-xs: 1.5rem;

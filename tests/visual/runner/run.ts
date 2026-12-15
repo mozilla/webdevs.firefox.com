@@ -81,9 +81,7 @@ console.log(
 const { files, fetched } = await hydrateBaseline(storage(), which, hash);
 if (hash !== undefined) {
   console.log(
-    `[vrt] baseline ${String(files)} files, ${String(fetched)} fetched, ${String(
-      files - fetched,
-    )} from cache`,
+    `[vrt] baseline ${files} files, ${fetched} fetched, ${files - fetched} from cache`,
   );
 }
 

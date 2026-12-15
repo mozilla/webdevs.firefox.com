@@ -41,7 +41,7 @@ for (const target of targets) {
   test.describe(target.id, () => {
     for (const width of targetWidths(target)) {
       for (const scheme of targetSchemes(target)) {
-        test(`${String(width)} ${scheme}`, async ({ page }, testInfo) => {
+        test(`${width} ${scheme}`, async ({ page }, testInfo) => {
           await page.emulateMedia({ colorScheme: scheme });
           await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
 

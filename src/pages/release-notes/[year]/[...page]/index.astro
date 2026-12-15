@@ -19,7 +19,7 @@ export const getStaticPaths = (async () => {
   return notes.map((entry) => {
     const { year, version, subPage } = releaseNote(entry);
     const page = subPage === undefined ? version : `${version}/${subPage}`;
-    return { params: { year, page }, props: { entry } };
+    return { params: { year: String(year), page }, props: { entry } };
   });
 }) satisfies GetStaticPaths;
 

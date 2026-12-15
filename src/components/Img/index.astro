@@ -128,7 +128,7 @@ async function sources(source: ImageMetadata | GlobResult) {
   }
   const srcset =
     images.length > 1
-      ? images.map((image) => `${image.src} ${String(image.width)}w`).join(', ')
+      ? images.map((image) => `${image.src} ${image.width}w`).join(', ')
       : undefined;
   return { largest, srcset };
 }

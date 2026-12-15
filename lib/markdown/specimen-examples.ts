@@ -79,7 +79,7 @@ export function expandExamples(source: string): string {
 
     if (end === -1) {
       throw new Error(
-        `specimen-examples: the \`mdx example\` fence on line ${String(index + 1)} is never closed`,
+        `specimen-examples: the \`mdx example\` fence on line ${index + 1} is never closed`,
       );
     }
 

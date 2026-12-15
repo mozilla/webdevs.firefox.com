@@ -1,0 +1,22 @@
+---
+import SiteLayout from '~/layouts/SiteLayout.astro';
+import ReleaseIndex from '~/components/ReleaseIndex';
+import { releaseIndex } from './_release-index';
+
+/**
+ * The index for the newest year with a release, also served at
+ * `/release-notes/[year]/`. That URL is the canonical one, because it
+ * doesn't change what it lists when a new year's first release ships.
+ */
+const index = await releaseIndex();
+const [year] = index.years;
+// Unreachable: the Release channel's version has always shipped.
+if (year === undefined) throw new Error('no release note years');
+---
+
+<SiteLayout
+  title="Firefox release notes for developers"
+  canonical={`/release-notes/${year}/`}
+>
+  <ReleaseIndex year={year} index={index} />
+</SiteLayout>

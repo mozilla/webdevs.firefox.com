@@ -27,7 +27,7 @@ export async function fetchBcd(): Promise<void> {
   const response = await fetch(BCD_URL);
   if (!response.ok) {
     throw new Error(
-      `fetching ${BCD_URL} failed: ${String(response.status)} ${response.statusText}`,
+      `fetching ${BCD_URL} failed: ${response.status} ${response.statusText}`,
     );
   }
   const body = await response.text();

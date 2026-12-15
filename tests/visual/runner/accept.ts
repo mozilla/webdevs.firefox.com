@@ -115,8 +115,7 @@ const expected = new Set(
     targets.flatMap((target) =>
       targetWidths(target).flatMap((width) =>
         targetSchemes(target).map(
-          (scheme) =>
-            `${target.id}/${browser.id}/${String(width)}/${scheme}.png`,
+          (scheme) => `${target.id}/${browser.id}/${width}/${scheme}.png`,
         ),
       ),
     ),
@@ -129,12 +128,12 @@ const missing = [...expected]
 
 if (missing.length > 0) {
   console.error(
-    `[vrt] refusing to accept — the last run produced ${String(shots.size)} of ${String(expected.size)} shots.`,
+    `[vrt] refusing to accept — the last run produced ${shots.size} of ${expected.size} shots.`,
   );
   console.error('[vrt] missing:');
   for (const key of missing.slice(0, 10)) console.error(`         ${key}`);
   if (missing.length > 10) {
-    console.error(`         … and ${String(missing.length - 10)} more`);
+    console.error(`         … and ${missing.length - 10} more`);
   }
   console.error('[vrt] re-run `pnpm vrt` and let it finish.');
   exit(1);
@@ -279,9 +278,9 @@ await recordVersions();
 await writeBaselineReference(which, hash);
 
 console.log(
-  `[vrt] accepted ${hash} — ${String(entries.length)} shots ` +
-    `(${String(copied)} copied, ${String(written)} uploaded` +
-    (removed > 0 ? `, ${String(removed)} removed` : '') +
+  `[vrt] accepted ${hash} — ${entries.length} shots ` +
+    `(${copied} copied, ${written} uploaded` +
+    (removed > 0 ? `, ${removed} removed` : '') +
     ')',
 );
 console.log(

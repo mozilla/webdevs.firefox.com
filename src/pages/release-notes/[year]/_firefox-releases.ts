@@ -32,7 +32,7 @@ const releaseDates = new Map(
  * the zone a build server is likeliest to be in anyway, and it keeps the
  * result independent of where the build ran.
  */
-const today = Temporal.Now.plainDateISO('UTC');
+export const today = Temporal.Now.plainDateISO('UTC');
 
 const channels = channelsAt(releaseDates, today);
 

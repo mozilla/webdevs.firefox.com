@@ -13,7 +13,15 @@ export default defineConfig([
     // `CLAUDE.md` is a symlink to `AGENTS.md`; lint the file itself, once.
     // `.vrt/` holds the visual regression build and its screenshots — the
     // same generated output as `dist/`, plus Playwright's artifacts.
-    ignores: ['dist/', '.astro/', '.vrt/', 'data/', 'CLAUDE.md'],
+    // `.github/modernize/` is a local tool's runtime state, not project code.
+    ignores: [
+      'dist/',
+      '.astro/',
+      '.vrt/',
+      'data/',
+      '.github/modernize/',
+      'CLAUDE.md',
+    ],
   },
 
   {
@@ -39,6 +47,21 @@ export default defineConfig([
       'unicorn/single-line-block-comment-style': 'off',
       'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
       'unicorn/name-replacements': 'off',
+      // Numbers and booleans have one obvious string form, so `${year}` needs
+      // no `String()`. The rest are spelled out because options replace the
+      // strict preset's, and the rule's own defaults would allow them all.
+      '@typescript-eslint/restrict-template-expressions': [
+        'error',
+        {
+          allowNumber: true,
+          allowBoolean: true,
+          allowAny: false,
+          allowNullish: false,
+          allowRegExp: false,
+          allowNever: false,
+          allowArray: false,
+        },
+      ],
     },
   },
 

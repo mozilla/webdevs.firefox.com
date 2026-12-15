@@ -20,8 +20,8 @@ import { testPagePaths } from '~/pages/_test/_test-pages';
  */
 export const getStaticPaths = testPagePaths;
 
-/* A directory can hold more than one route — `prose/` has its index and
-   `[specimen].astro` — so the names are deduplicated. */
+/* A directory can hold more than one route file, so the names are
+   deduplicated. */
 const pages = [
   ...new Set(
     Object.keys(import.meta.glob('./*/*.astro'))

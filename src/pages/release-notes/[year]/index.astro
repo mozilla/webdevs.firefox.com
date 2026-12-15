@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import SiteLayout from '~/layouts/SiteLayout.astro';
+import ReleaseIndex from '~/components/ReleaseIndex';
+import { releaseIndex, type ReleaseIndex as Index } from '../_release-index';
+
+/** One index page per year, at `/release-notes/[year]/`. */
+export const getStaticPaths = (async () => {
+  const index = await releaseIndex();
+  return index.years.map((year) => ({
+    params: { year: String(year) },
+    props: { index, year },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  index: Index;
+  year: number;
+}
+
+const { index, year } = Astro.props;
+---
+
+<SiteLayout title={`Firefox ${year} release notes for developers`}>
+  <ReleaseIndex year={year} index={index} />
+</SiteLayout>

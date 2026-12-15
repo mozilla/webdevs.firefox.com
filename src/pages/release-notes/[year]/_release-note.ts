@@ -14,7 +14,7 @@ export interface ReleaseNote {
   hasShipped: boolean;
   /** `undefined` for a version that is no longer on any channel. */
   channel: Channel | undefined;
-  year: string;
+  year: number;
   href: string;
 }
 
@@ -27,7 +27,7 @@ export function releaseNote(
   const version = entry.data.version ?? idVersion;
   // A sub-page belongs to its parent's release, so it shares the date.
   const releaseDate = releaseDateOf(version);
-  const year = String(releaseDate.year);
+  const { year } = releaseDate;
 
   // A sub-page's title is carried across from MDN, because it is prose that
   // the version number can't reconstruct; a release page's is derived.

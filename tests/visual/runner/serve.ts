@@ -85,7 +85,7 @@ export const serve = (root: string, port: number): Promise<Server> => {
     void (async () => {
       const { pathname } = new URL(
         request.url ?? '/',
-        `http://localhost:${String(port)}`,
+        `http://localhost:${port}`,
       );
       const file = await resolveFile(root, pathname);
 

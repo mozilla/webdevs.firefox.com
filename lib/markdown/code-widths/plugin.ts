@@ -119,7 +119,7 @@ export const codeWidths = defineMdastPlugin({
             hProperties: {
               class: [
                 'code-variant',
-                ...tiers.map((tier) => `tier-${String(tier)}`),
+                ...tiers.map((tier) => `tier-${tier}`),
               ].join(' '),
             },
           },

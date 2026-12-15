@@ -7,6 +7,8 @@ interface Props {
   title: string;
   description?: string | undefined;
   image?: string | undefined;
+  /** Passed through to `Head`, which documents it. */
+  canonical?: string | undefined;
   /**
    * Preloads the code face.
    * Set to `true` on pages that are highly likely to display code above the fold.
@@ -14,12 +16,23 @@ interface Props {
   preloadCodeFont?: boolean | undefined;
 }
 
-const { title, description, image, preloadCodeFont = false } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  canonical,
+  preloadCodeFont = false,
+} = Astro.props;
 ---
 
 <html lang="en">
   <head>
-    <Head title={title} description={description} image={image} />
+    <Head
+      title={title}
+      description={description}
+      image={image}
+      canonical={canonical}
+    />
     <Font cssVariable="--font-mozilla-text" preload={[{ style: 'normal' }]} />
     <Font cssVariable="--font-mozilla-headline" preload />
     <Font cssVariable="--font-inconsolata" preload={preloadCodeFont} />

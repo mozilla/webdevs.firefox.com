@@ -33,3 +33,6 @@ pnpm-debug.log*
 # the baseline object store. Only the hash files under tests/visual/ are
 # committed.
 .vrt/
+
+# a local tool's runtime state
+.github/modernize/

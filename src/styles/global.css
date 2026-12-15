@@ -38,6 +38,16 @@
 
   img {
     height: auto;
+    /*
+     * Hides alt text while an image loads, so it doesn't flash up in the
+     * image's box. The script in Head marks an image that fails, and that
+     * one shows its alt text after all.
+     */
+    color: transparent;
+
+    &.load-failed {
+      color: inherit;
+    }
   }
 
   button,
@@ -93,4 +103,18 @@ body {
  */
 .wrapper {
   padding-inline: var(--gutter);
+}
+
+/*
+ * Read by assistive technology, invisible on screen. The box is 1px rather
+ * than 0, because some screen readers skip zero-size content. It's in px
+ * because it's invisible, so it has nothing to scale with the font size.
+ */
+.visually-hidden:not(:focus-within) {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
 }

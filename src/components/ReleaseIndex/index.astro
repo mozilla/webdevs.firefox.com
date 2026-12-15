@@ -1,0 +1,673 @@
+---
+/**
+ * The release notes index — Figma frame `42:1951` (dark `42:3832`): an
+ * intro, the current channels as cards, and one year's releases with a
+ * paginator between years.
+ *
+ * The year in the paginator opens a popover listing every year. It is wired
+ * with `command`/`commandfor`, so it needs no JavaScript. The design does not
+ * draw the popover, so its appearance is borrowed from the year button that
+ * opens it.
+ */
+import type { ReleaseIndex } from '~/pages/release-notes/_release-index';
+import nightlyLogo from '~/assets/logos/firefox-nightly.svg';
+import betaLogo from '~/assets/logos/firefox-beta.svg';
+import releaseLogo from '~/assets/logos/firefox.svg';
+import BackIcon from './assets/back-24.svg';
+import ForwardIcon from './assets/forward-24.svg';
+
+interface Props {
+  /** The year whose releases are listed. */
+  year: number;
+  index: ReleaseIndex;
+}
+
+const { year, index } = Astro.props;
+const { years, cards, releasesByYear } = index;
+
+const releases = releasesByYear.get(year) ?? [];
+const position = years.indexOf(year);
+// Newest first, so the year before this one in the list is the newer one.
+const newer = years[position - 1];
+const older = years[position + 1];
+const oldest = years.at(-1);
+// The cards show what is current, so they belong with the newest year only.
+const isNewestYear = position === 0;
+
+const LOGOS = { Nightly: nightlyLogo, Beta: betaLogo, Release: releaseLogo };
+
+const yearHref = (y: number): string => `/release-notes/${y}/`;
+
+/** The design writes dates day first: "16 June 2026". */
+const formatDate = (date: Temporal.PlainDate): string =>
+  date.toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+---
+
+<div class="index wrapper">
+  <header class="intro">
+    <h1>Firefox release notes for developers</h1>
+  </header>
+
+  {isNewestYear && cards.length > 0 && (
+    <ul class="cards" role="list" aria-label="Current releases">
+      {cards.map((note) => {
+        const logo = LOGOS[note.channel];
+        return (
+          <li>
+            <a class="card" href={note.href}>
+              <span class="card-tag">{note.channel}</span>
+              <span class="card-version">{note.version}</span>
+              <span class="card-date">
+                <span>{note.hasShipped ? 'Released:' : 'Ships:'}</span>{' '}
+                <time datetime={note.releaseDate.toString()}>
+                  {formatDate(note.releaseDate)}
+                </time>
+              </span>
+              <img
+                class="card-logo"
+                src={logo.src}
+                alt=""
+                width={logo.width}
+                height={logo.height}
+                decoding="async"
+              />
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  )}
+
+  <section class="by-year">
+    <h2>Releases by Year</h2>
+    <p class="year-label">
+      <span aria-hidden="true">// </span>
+      {year}
+    </p>
+
+    <ul class="releases" role="list">
+      {releases.map((note) => (
+        <li>
+          <a class="release" href={note.href}>
+            <span class="release-version">{note.version}</span>
+            <time class="release-date" datetime={note.releaseDate.toString()}>
+              {formatDate(note.releaseDate)}
+            </time>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <nav class="pagination" aria-label="Years">
+      {newer ? (
+        <a class="step" href={yearHref(newer)} aria-label={`Newer: ${newer}`}>
+          <BackIcon width={24} height={24} aria-hidden="true" />
+        </a>
+      ) : (
+        <span class="step" aria-hidden="true">
+          <BackIcon width={24} height={24} />
+        </span>
+      )}
+
+      <div class="pagination-years">
+        <button
+          class="year-button"
+          type="button"
+          commandfor="year-picker"
+          command="toggle-popover"
+        >
+          <span class="visually-hidden">Choose year, current: </span>
+          {year}
+        </button>
+        <span class="pagination-range" aria-hidden="true">
+          / {oldest}
+        </span>
+
+        <div class="year-picker" id="year-picker" popover>
+          <ul class="year-list" role="list">
+            {years.map((y) => (
+              <li>
+                <a
+                  href={yearHref(y)}
+                  aria-current={y === year ? 'page' : undefined}
+                >
+                  {y}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {older ? (
+        <a class="step" href={yearHref(older)} aria-label={`Older: ${older}`}>
+          <ForwardIcon width={24} height={24} aria-hidden="true" />
+        </a>
+      ) : (
+        <span class="step" aria-hidden="true">
+          <ForwardIcon width={24} height={24} />
+        </span>
+      )}
+    </nav>
+  </section>
+</div>
+
+<style>
+  /*
+   * Each block centers itself at its own width: the text column is the
+   * design's 696, and the cards break out of it on wide screens.
+   */
+  .index {
+    display: grid;
+    justify-items: center;
+    padding-block: var(--space-40) var(--space-80);
+
+    /* The design's 202 from the page top to the headline, less the 80 the
+       header occupies, and 150 above the footer. */
+    @media (width >= 60rem) {
+      padding-block: 7.625rem 9.375rem;
+    }
+  }
+
+  .intro,
+  .by-year {
+    inline-size: 100%;
+    max-inline-size: 43.5rem;
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-32);
+    text-align: center;
+
+    & h1 {
+      color: var(--color-heading);
+      /* 64 with -1.92 tracking, in the regular width: a local style in the
+         design, not the condensed title-lg. */
+      font-family: var(--font-mozilla-headline);
+      font-size: clamp(2.5rem, 10vw, 4rem);
+      font-weight: 600;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      text-box: trim-both cap alphabetic;
+    }
+
+    & p {
+      font-size: var(--text-body-xs);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /*
+   * Cards — compact rows on a narrow screen, so three of them don't push the
+   * list a screen and a half down, and the design's tall cards once three
+   * fit side by side.
+   */
+  .cards {
+    display: grid;
+    gap: var(--space-8);
+    inline-size: 100%;
+    max-inline-size: 43.5rem;
+    margin-block-start: var(--space-40);
+
+    @media (width >= 60rem) {
+      grid-template-columns: repeat(3, minmax(0, 23.75rem));
+      justify-content: center;
+      gap: var(--space-16);
+      max-inline-size: none;
+      /* The design's 90 between the intro and the cards. */
+      margin-block-start: 5.625rem;
+    }
+  }
+
+  /* The tag follows the version rather than sitting above it: stacked, the
+     pill looked off center against the number. On a phone the date takes a
+     line of its own beneath them, and joins the row once it fits there. */
+  .card {
+    display: grid;
+    grid-template-areas:
+      'logo version tag'
+      'logo date date';
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    column-gap: var(--space-12);
+    row-gap: var(--space-12);
+    block-size: 100%;
+    padding: var(--space-16) var(--space-24);
+    border-radius: var(--space-24);
+    position: relative;
+    /* So the hover overlay's negative z-index paints over the card's own
+       background rather than behind it. */
+    isolation: isolate;
+    background-color: var(--color-background-spot);
+    color: var(--color-heading);
+    text-decoration: none;
+
+    &:focus-visible {
+      border-radius: var(--space-24);
+    }
+
+    /* A tint for hover, drawn as an overlay so only its opacity changes and
+       the transition stays on the compositor. Not in the design. */
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background-color: var(--color-purple);
+      opacity: 0;
+      transition: opacity 120ms ease;
+    }
+
+    &:is(:hover, :focus-visible)::before {
+      opacity: 0.12;
+    }
+
+    @media (width >= 30rem) {
+      grid-template-areas: 'logo version tag date';
+      grid-template-columns: auto auto 1fr auto;
+      row-gap: var(--space-0);
+    }
+
+    @media (width >= 60rem) {
+      grid-template-areas: 'tag' 'version' 'date';
+      grid-template-columns: auto;
+      align-content: start;
+      column-gap: var(--space-0);
+      row-gap: var(--space-30);
+      justify-items: center;
+      padding: 3.75rem 3.75rem 5.625rem;
+      overflow: clip;
+      border-radius: 3rem;
+      text-align: center;
+
+      &:focus-visible {
+        border-radius: 3rem;
+      }
+    }
+  }
+
+  .card-tag {
+    grid-area: tag;
+    justify-self: start;
+    padding: var(--space-8) 0.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-background-main);
+    font-size: var(--text-label-xs-caps);
+    font-weight: 500;
+    line-height: var(--leading-label-xs-caps);
+    letter-spacing: var(--tracking-label-xs-caps);
+    text-transform: uppercase;
+    text-box: trim-both cap alphabetic;
+
+    @media (width >= 60rem) {
+      justify-self: center;
+    }
+  }
+
+  .card-version {
+    grid-area: version;
+    font-family: var(--font-mozilla-headline);
+    /* Below title-md, to leave room for the tag beside it. */
+    font-size: 2.5rem;
+    font-weight: 600;
+    font-stretch: condensed;
+    line-height: var(--leading-title-md);
+    letter-spacing: var(--tracking-title-md);
+    text-box: trim-both cap alphabetic;
+
+    @media (width >= 60rem) {
+      font-size: var(--text-title-xl);
+      line-height: var(--leading-title-xl);
+      letter-spacing: var(--tracking-title-xl);
+    }
+  }
+
+  .card-date {
+    grid-area: date;
+    font-size: var(--text-body-xs);
+    text-box: trim-both cap alphabetic;
+
+    /* One line while the date sits under the version, then the label and
+       date on lines of their own. */
+    @media (width >= 30rem) {
+      text-align: end;
+
+      & > * {
+        display: block;
+      }
+    }
+
+    @media (width >= 60rem) {
+      /* Doubles the row gap to the design's 60 above the date. */
+      margin-block-start: var(--space-30);
+      font-size: var(--text-body-sm);
+      text-align: center;
+    }
+  }
+
+  .card-logo {
+    grid-area: logo;
+    inline-size: 3rem;
+    /* The reset's max-width: 100% would let the grid squeeze it. */
+    max-inline-size: none;
+    block-size: 3rem;
+    object-fit: contain;
+
+    /* Hangs off the bottom of the card, clipped: 53 of its 80 show. */
+    @media (width >= 60rem) {
+      position: absolute;
+      inset-block-end: -1.6875rem;
+      inset-inline: 0;
+      inline-size: 5rem;
+      block-size: 5rem;
+      margin-inline: auto;
+
+      /* Peeks further out on hover, with or without the motion below. */
+      .card:is(:hover, :focus-visible) & {
+        translate: 0 -1.25rem;
+      }
+    }
+  }
+
+  /*
+   * Card hover motion, on the full-size cards. Not in the design.
+   *
+   * The fox springs up out of the bottom of the card and tilts its head, and
+   * the text above it drifts up after it, the date, the number and then the
+   * tag each a beat after the one below. Only the fox bounces; the text
+   * eases, so the card reads as nudged rather than shaken. Leaving,
+   * everything sinks back together.
+   *
+   * Kept in one block rather than split across each element's rule, because
+   * the delays only make sense read side by side. Only transforms change, so
+   * it all stays on the compositor.
+   */
+  @media (width >= 60rem) and (prefers-reduced-motion: no-preference) {
+    .card {
+      /* A damped spring: overshoots by about 16%, then settles. */
+      --spring: linear(
+        0,
+        0.009,
+        0.035 2.1%,
+        0.141,
+        0.281 6.7%,
+        0.723 12.9%,
+        0.938 16.7%,
+        1.017,
+        1.077,
+        1.121,
+        1.149 24.3%,
+        1.159,
+        1.163,
+        1.161,
+        1.154 29.9%,
+        1.129 32.8%,
+        1.051 39.6%,
+        1.017 43.1%,
+        0.991,
+        0.977 51%,
+        0.974 53.8%,
+        0.975 57.1%,
+        0.997 69.8%,
+        1.003 76.9%,
+        1
+      );
+
+      /* Each direction takes its timing from the state it ends in, so this
+         is the way back and the hover rule below is the way out. */
+      & > * {
+        transition:
+          translate 150ms ease-in-out,
+          scale 150ms ease-in-out;
+      }
+
+      & > .card-logo {
+        transition:
+          translate 300ms ease-in-out,
+          rotate 300ms ease-in-out;
+      }
+
+      &:is(:hover, :focus-visible) > * {
+        transition:
+          translate 250ms ease-out var(--delay),
+          scale 250ms ease-out var(--delay);
+      }
+
+      &:is(:hover, :focus-visible) > .card-logo {
+        transition:
+          translate 700ms var(--spring),
+          rotate 700ms var(--spring) 60ms;
+      }
+    }
+
+    .card:is(:hover, :focus-visible) {
+      & .card-logo {
+        rotate: -12deg;
+      }
+
+      & .card-date {
+        --delay: 20ms;
+
+        translate: 0 -0.25rem;
+      }
+
+      & .card-version {
+        --delay: 40ms;
+
+        translate: 0 -0.25rem;
+        scale: 1.03;
+      }
+
+      & .card-tag {
+        --delay: 60ms;
+
+        translate: 0 -0.25rem;
+      }
+    }
+  }
+
+  /*
+   * Releases by year
+   */
+  .by-year {
+    margin-block-start: var(--space-80);
+
+    /* The design's 120 below the cards. */
+    @media (width >= 60rem) {
+      margin-block-start: 7.5rem;
+    }
+
+    & h2 {
+      color: var(--color-heading);
+      font-family: var(--font-mozilla-headline);
+      font-size: var(--text-title-sm);
+      font-weight: 600;
+      line-height: var(--leading-title-sm);
+      text-align: center;
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  .year-label {
+    /* 60 below the heading, positional. */
+    margin-block-start: 3.75rem;
+    color: var(--color-purple);
+    font-size: var(--text-label-xs-caps);
+    font-weight: 500;
+    text-box: trim-both cap alphabetic;
+  }
+
+  /* The design draws the closing rule in the spot color and the ones between
+     rows in the border color. */
+  .releases {
+    margin-block-start: 0.625rem;
+    border-block-end: 0.0625rem solid var(--color-background-spot);
+  }
+
+  .release {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-16);
+    padding-block: var(--space-20);
+    border-block-start: 0.0625rem solid var(--color-border);
+    text-decoration: none;
+
+    &:hover .release-version {
+      color: var(--color-purple);
+    }
+  }
+
+  .release-version {
+    color: var(--color-heading);
+    font-family: var(--font-mozilla-headline);
+    font-size: var(--text-title-md);
+    font-weight: 600;
+    font-stretch: condensed;
+    line-height: var(--leading-title-md);
+    letter-spacing: var(--tracking-title-md);
+    text-box: trim-both cap alphabetic;
+  }
+
+  .release-date {
+    font-size: var(--text-label-xs-caps);
+    font-weight: 500;
+    line-height: var(--leading-label-xs-caps);
+    letter-spacing: var(--tracking-label-xs-caps);
+    text-align: end;
+    text-transform: uppercase;
+    text-box: trim-both cap alphabetic;
+  }
+
+  /*
+   * Pagination
+   */
+  .pagination {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    margin-block-start: var(--space-30);
+  }
+
+  .step {
+    --step-fill: var(--color-purple);
+
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 0.25rem;
+    background-color: var(--step-fill);
+    color: var(--color-background-main);
+    transition: background-color 150ms ease;
+
+    /* Derived, as the design draws the arrows only at rest: darker in light
+       mode, lighter in dark, as the buttons do. */
+    &:is(a):hover {
+      --step-fill: light-dark(
+        color-mix(in oklab, var(--color-purple), #000 25%),
+        color-mix(in oklab, var(--color-purple), #fff 16%)
+      );
+    }
+
+    /* The end of the range: drawn, but not a link. */
+    &:not(a) {
+      --step-fill: var(--color-border);
+
+      color: var(--color-text);
+      opacity: 0.5;
+    }
+  }
+
+  .pagination-years {
+    display: grid;
+    grid-auto-flow: column;
+    align-items: center;
+    justify-self: center;
+    gap: var(--space-8);
+  }
+
+  .year-button {
+    display: grid;
+    place-items: center;
+    block-size: 2rem;
+    padding-inline: 0.625rem;
+    border: 0.0625rem solid var(--color-border);
+    border-radius: 0.5rem;
+    background: none;
+    color: var(--color-heading);
+    font-size: var(--text-button-sm);
+    font-weight: 500;
+    line-height: 1.1;
+    text-box: trim-both cap alphabetic;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+    anchor-name: --year-button;
+
+    &:hover,
+    .pagination-years:has(:popover-open) & {
+      background-color: var(--color-background-spot);
+    }
+
+    &:focus-visible {
+      border-radius: 0.5rem;
+    }
+  }
+
+  .pagination-range {
+    font-size: var(--text-body-xs);
+    text-box: trim-both cap alphabetic;
+  }
+
+  .year-picker {
+    padding: var(--space-8);
+    border: 0.0625rem solid var(--color-border);
+    border-radius: 0.5rem;
+    background-color: var(--color-background-main);
+    color: var(--color-heading);
+    position-anchor: --year-button;
+    position-area: block-start;
+    position-try-fallbacks: flip-block;
+    inset: auto;
+    margin: 0;
+    margin-block-end: var(--space-8);
+  }
+
+  .year-list {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: var(--space-8);
+
+    & a {
+      display: grid;
+      place-items: center;
+      block-size: 2rem;
+      padding-inline: 0.625rem;
+      border: 0.0625rem solid transparent;
+      border-radius: 0.5rem;
+      font-size: var(--text-button-sm);
+      font-weight: 500;
+      line-height: 1.1;
+      text-decoration: none;
+      text-box: trim-both cap alphabetic;
+
+      &:hover {
+        background-color: var(--color-background-spot);
+      }
+
+      &[aria-current='page'] {
+        border-color: var(--color-border);
+      }
+
+      &:focus-visible {
+        border-radius: 0.5rem;
+      }
+    }
+  }
+</style>

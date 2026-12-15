@@ -6,17 +6,37 @@ interface Props {
   description?: string | undefined;
   /** Path to a social share image, resolved against the site URL. */
   image?: string | undefined;
+  /**
+   * The path of the page's canonical URL, for a page that is also served at
+   * another one. Defaults to the page's own path.
+   */
+  canonical?: string | undefined;
 }
 
-const { title, description, image } = Astro.props;
+const { title, description, image, canonical: canonicalPath } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
 const imageURL = image ? new URL(image, Astro.site) : undefined;
 ---
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width" />
 <meta name="color-scheme" content="light dark" />
+
+<script is:inline>
+  // global.css hides alt text, so an image that fails to load gets it back.
+  // Error events don't bubble, so this listens in the capture phase, and it's
+  // in the head so it's listening before the first image is parsed.
+  addEventListener(
+    'error',
+    (event) => {
+      if (event.target instanceof HTMLImageElement) {
+        event.target.classList.add('load-failed');
+      }
+    },
+    { capture: true },
+  );
+</script>
 
 <title>{title}</title>
 {description && <meta name="description" content={description} />}

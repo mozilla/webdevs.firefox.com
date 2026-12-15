@@ -4,6 +4,7 @@ node_modules
 pnpm-lock.yaml
 .vrt
 data
+.github/modernize
 
 # Prettier's MDX parser predates MDX 2 (prettier/prettier#12209) and breaks
 # valid MDX 3: a component whose body ends in an indented list has its closing

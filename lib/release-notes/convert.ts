@@ -29,7 +29,7 @@ export interface Converted {
 
 export class ConvertError extends Error {
   constructor(file: string, line: number, message: string) {
-    super(`${file}:${String(line)}: ${message}`);
+    super(`${file}:${line}: ${message}`);
     this.name = 'ConvertError';
   }
 }
@@ -70,7 +70,7 @@ export function convertBody(body: string, options: ConvertOptions): Converted {
       // Out-of-scope versions stay on MDN — there is no local page to link to.
       if (year !== undefined) {
         const sub = subPage === undefined ? '' : `${subPage.toLowerCase()}/`;
-        return `/release-notes/${String(year)}/${version}/${sub}${anchor}`;
+        return `/release-notes/${year}/${version}/${sub}${anchor}`;
       }
     }
     return MDN_BASE + resolved;

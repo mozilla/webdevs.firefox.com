@@ -1,0 +1,58 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import MainLayout from '~/layouts/MainLayout.astro';
+import ReleaseIndex from '~/components/ReleaseIndex';
+import type { ReleaseIndex as Index } from '~/pages/release-notes/_release-index';
+import { isEnabled } from '~/pages/_test/_test-pages';
+import { midYear } from './_fixture';
+
+/**
+ * Release notes index specimen, from fixed data in `_fixture.ts` rather than
+ * the real notes, so it holds still as versions ship.
+ *
+ * - `/test/release-index/` — the newest year: the cards, a full list, and
+ *   the paginator with nothing newer.
+ * - `/test/release-index/oldest/` — the oldest year, with nothing older and
+ *   the year picker open.
+ *
+ * `MainLayout` rather than `SiteLayout`, so the header and footer, which have
+ * specimens of their own, are not screenshotted a second time here.
+ *
+ * Gated like every test page, but with paths of its own rather than
+ * `testPagePaths`, because it has more than one.
+ */
+export const getStaticPaths = (() =>
+  isEnabled()
+    ? [
+        {
+          params: { slug: undefined },
+          props: { index: midYear, year: 2026 },
+        },
+        {
+          params: { slug: 'oldest' },
+          props: { index: midYear, year: 2005, isPickerOpen: true },
+        },
+      ]
+    : []) satisfies GetStaticPaths;
+
+interface Props {
+  index: Index;
+  year: number;
+  isPickerOpen?: boolean | undefined;
+}
+
+const { index, year, isPickerOpen = false } = Astro.props;
+---
+
+<MainLayout title="Release index specimen">
+  <ReleaseIndex year={year} index={index} />
+
+  {/*
+    A popover has no attribute that opens it, so the open state takes a
+    script. It runs before `load`, which the screenshot waits for.
+  */}
+  {isPickerOpen && <script is:inline>
+    document.querySelector('#year-picker').showPopover();
+  </script>}
+</MainLayout>

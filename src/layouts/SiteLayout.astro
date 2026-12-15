@@ -7,6 +7,8 @@ interface Props {
   title: string;
   description?: string | undefined;
   image?: string | undefined;
+  /** Passed through to `Head`, which documents it. */
+  canonical?: string | undefined;
   /**
    * Overlays the header on the page's first element, so a full-bleed hero
    * paints its gradient up behind it. The header pins itself to the dark
@@ -22,6 +24,7 @@ const {
   title,
   description,
   image,
+  canonical,
   headerOverlay = false,
   preloadCodeFont,
 } = Astro.props;
@@ -31,6 +34,7 @@ const {
   title={title}
   description={description}
   image={image}
+  canonical={canonical}
   {preloadCodeFont}
 >
   <a class="skip-link" href="#main">

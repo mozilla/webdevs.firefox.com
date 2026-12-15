@@ -11,5 +11,5 @@ const port = Number(env['VRT_PORT'] ?? 4319);
 
 await serve(distributionDirectory, port);
 stdout.write(
-  `[vrt] serving ${distributionDirectory} on http://localhost:${String(port)}\n`,
+  `[vrt] serving ${distributionDirectory} on http://localhost:${port}\n`,
 );

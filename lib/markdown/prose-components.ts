@@ -69,10 +69,10 @@ const entries = Object.entries(MAPPED_COMPONENTS);
 const generated = [
   ...entries.map(
     ([, module_], index) =>
-      `import ${BINDING_PREFIX}${String(index)} from '${module_}';`,
+      `import ${BINDING_PREFIX}${index} from '${module_}';`,
   ),
   `export const components = {${entries
-    .map(([element], index) => ` ${element}: ${BINDING_PREFIX}${String(index)}`)
+    .map(([element], index) => ` ${element}: ${BINDING_PREFIX}${index}`)
     .join(',')} };`,
 ].join('\n');
 

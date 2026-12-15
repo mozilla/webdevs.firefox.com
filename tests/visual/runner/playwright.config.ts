@@ -178,7 +178,7 @@ export default defineConfig({
   },
 
   use: {
-    baseURL: `http://localhost:${String(port)}`,
+    baseURL: `http://localhost:${port}`,
     trace: 'retain-on-failure',
   },
 

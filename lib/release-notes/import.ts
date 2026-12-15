@@ -106,7 +106,7 @@ async function main(): Promise<void> {
   const years = new Map(releases.map((r) => [r.version, r.year]));
 
   console.log(
-    `Fetching mdn/content${shouldUseCache ? ' (cached)' : ''}, ${String(releases.length)} versions in scope…`,
+    `Fetching mdn/content${shouldUseCache ? ' (cached)' : ''}, ${releases.length} versions in scope…`,
   );
   const checkout = fetchContent(CACHE_DIR, shouldUseCache);
   const mdn = new Mdn(checkout.root);
@@ -189,7 +189,7 @@ async function main(): Promise<void> {
     console.log(`No MDN page for: ${skipped.join(', ')}`);
   }
   console.log(
-    `Wrote ${String(written)} notes from mdn/content@${checkout.sha.slice(0, 12)}`,
+    `Wrote ${written} notes from mdn/content@${checkout.sha.slice(0, 12)}`,
   );
 }
 

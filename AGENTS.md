@@ -49,7 +49,9 @@ Practical equivalents:
 
 ### Use rem and em, never pixels
 
-No pixel values in CSS. Convert Figma's px numbers at 1rem = 16px, so a 24px gap becomes `1.5rem` and 14px type becomes `0.875rem`. This includes values that look like they should be physical: hairline rules are `0.0625rem`, and visually-hidden clip sizes are `0.0625rem`. The layout then scales with the user's font-size preference instead of ignoring it.
+No pixel values in CSS. Convert Figma's px numbers at 1rem = 16px, so a 24px gap becomes `1.5rem` and 14px type becomes `0.875rem`. This includes values that look like they should be physical: hairline rules are `0.0625rem`. The layout then scales with the user's font-size preference instead of ignoring it.
+
+The one exception is `.visually-hidden`'s `1px` box. It's invisible, so there is nothing to scale, and it's 1px rather than 0 only because some screen readers skip zero-size content.
 
 Use `em` where the value should track its own element's font size — chiefly `letter-spacing`, so tracking stays proportional as type sizes change.
 
@@ -105,6 +107,7 @@ Grouping breakpoints per rule does mean the same `@media` condition is written m
 
 - Modern features are welcome and preferred: logical properties, range media queries (`@media (width >= 60rem)`), `color-mix()`, `text-wrap: balance`, `100dvh`, `interpolate-size`.
 - The reset lives in a `@layer reset`. Unlayered rules beat layered ones whatever their specificity, so component styles win without juggling — the layer does that work on its own and reset rules need no `:where()`. Outside the layer it is still load-bearing: `:where(h1, h2, h3, h4)` and `:where(p)` in `global.css` are unlayered like component styles, so `:where()` is what keeps them overridable.
+- **Alt text is transparent site-wide**, so it doesn't flash up in an image's box while the image loads. An inline script in `Head` adds `.load-failed` to any image that fails to load, and the reset's `img` rule shows that image's alt text again. The script listens in the capture phase, because `error` doesn't bubble, and it's in the head so it's listening before the first image is parsed. Because the reset is layered, a component that sets `color` on an `img` overrides both rules.
 - Astro `<style>` blocks are scoped by default — use them for component CSS and keep `global.css` for the reset and shared primitives like `.wrapper`. Preact components have no such thing, so they use a sibling `*.module.css` instead (see "Shared components" below).
 
 ## Astro
@@ -250,7 +253,7 @@ That is why every test page is a dynamic route — `test/buttons/[...slug].astro
 
 **Use MDX only for what is actually authored as markdown** — currently prose and code blocks. Each prose construct has its own page under `test/prose/` — `test/prose/note/`, `test/prose/lists/` and so on — rendered from `_test/prose/<name>.mdx` through the `specimens` collection, and `/test/prose/` lists them from their frontmatter, so the content goes through the real pipeline, `satteri` included, and tests what an author's markdown produces rather than hand-written HTML that could drift from it. MDX content lives in `_test/`, which Astro leaves out of routing, so the file does not become a route of its own.
 
-**One page per construct, not one page of everything.** A deliberate change to the note then changes the `note` shots alone, and a side effect on lists shows up as a `lists` failure rather than as one more diff somewhere down a kitchen-sink page. They are all one route, `test/prose/[specimen].astro`, over the `specimens` collection in `src/content.config.ts` — not a route file each, and not a glob of the MDX modules. A glob, eager or lazy, puts every specimen in that route's module graph, which gave every page every component's CSS and so would have let a side effect in one show up on all of them; `render()` gives a page only its own entry's styles. So a new specimen is an MDX file with a `title` and `description` and nothing else: the index lists it and `tests/visual/targets.ts` screenshots it by reading the directory.
+**One page per construct, not one page of everything.** A deliberate change to the note then changes the `note` shots alone, and a side effect on lists shows up as a `lists` failure rather than as one more diff somewhere down a kitchen-sink page. They are all one route, `test/prose/[specimen]/index.astro`, over the `specimens` collection in `src/content.config.ts` — not a route file each, and not a glob of the MDX modules. A glob, eager or lazy, puts every specimen in that route's module graph, which gave every page every component's CSS and so would have let a side effect in one show up on all of them; `render()` gives a page only its own entry's styles. So a new specimen is an MDX file with a `title` and `description` and nothing else: the index lists it and `tests/visual/targets.ts` screenshots it by reading the directory.
 
 **Write each demo as an ` ```mdx example ` fence.** `lib/markdown/specimen-examples.ts` expands it, in the specimens only, into the fence's contents followed by a code block of the same source, so every demo shows the markup that made it and the two cannot drift. Use a longer fence when the example contains one, as in `code.mdx`, and keep the explanation outside the fence, where it renders as prose rather than appearing in the source an author copies.
 

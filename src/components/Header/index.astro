@@ -29,6 +29,17 @@ interface Props {
 const { overlay = false } = Astro.props;
 
 const currentPath = Astro.url.pathname;
+
+/**
+ * A link's section is current on the page it points to and everything under
+ * it. Only the exact page gets `page`; elsewhere in the section the link
+ * isn't to the current page, so it gets `true`.
+ */
+function ariaCurrent(href: string): 'page' | 'true' | undefined {
+  if (currentPath === href) return 'page';
+  if (currentPath.startsWith(href)) return 'true';
+  return undefined;
+}
 ---
 
 <header class:list={['header', { overlay }]}>
@@ -60,10 +71,7 @@ const currentPath = Astro.url.pathname;
       <ul class="nav-list" role="list">
         {primaryLinks.map(({ label, href }) => (
           <li>
-            <a
-              href={href}
-              aria-current={currentPath.startsWith(href) ? 'page' : undefined}
-            >
+            <a href={href} aria-current={ariaCurrent(href)}>
               {label}
             </a>
           </li>
@@ -196,6 +204,14 @@ const currentPath = Astro.url.pathname;
 
     & li {
       text-box: trim-both ex alphabetic;
+
+      /* Cancels the current link's inline padding, so its pill grows around
+         the text without moving it. This belongs on the link, but Safari
+         ignores a negative start margin on an inline box at the start of a
+         line, and draws the text over the start padding instead. */
+      &:has(> [aria-current]) {
+        margin-inline: -0.5rem;
+      }
     }
 
     & a {
@@ -209,8 +225,7 @@ const currentPath = Astro.url.pathname;
         text-decoration: underline;
       }
 
-      &[aria-current='page'] {
-        margin-inline: -0.5rem;
+      &[aria-current] {
         padding: 0.375rem 0.5rem;
         border-radius: 0.3125rem;
         background-color: var(--color-heading);
@@ -225,7 +240,7 @@ const currentPath = Astro.url.pathname;
   }
 
   /* The current page pills are different in overlay mode */
-  .overlay .nav-list a[aria-current='page'] {
+  .overlay .nav-list a[aria-current] {
     background-color: var(--color-black-fixed);
     color: var(--color-white-fixed);
   }

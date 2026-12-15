@@ -28,6 +28,12 @@ import { tableScroll } from './lib/markdown/table-scroll.ts';
 export default defineConfig({
   site: 'https://webdevs.firefox.com',
   integrations: [bcdData(), preact(), mdx()],
+  /*
+   * Pages live at URLs ending in a slash. This also makes the dev server's
+   * Astro.url match the build's: without it, dev reports an index page as
+   * `/release-notes` while the build says `/release-notes/`.
+   */
+  trailingSlash: 'always',
   build: {
     format: 'preserve',
   },
@@ -104,15 +110,14 @@ export default defineConfig({
        * Safari or Firefox turns every `light-dark()` into a pair of rules and
        * flattens all the nesting, and lowered `light-dark()` no longer
        * answers to a pinned `color-scheme`, which is how the footer and the
-       * code blocks get their colors. The numbers are where the narrowest
-       * thing here already lands — `text-box` is Chrome 133 and Safari 18.2 —
-       * so this is not a claim about what the site supports. Everything below
-       * degrades, as it did before.
+       * code blocks get their colors. The numbers are each browser's current
+       * stable release as of December 2026, so this is not a claim about what
+       * the site supports. Everything older degrades, as it did before.
        *
        * It has to be `build.cssTarget`: the minify path spreads
        * `css.lightningcss` first and then overwrites `targets` with this.
        */
-      cssTarget: ['chrome133', 'edge133', 'firefox145', 'safari18.2'],
+      cssTarget: ['chrome159', 'edge159', 'firefox162', 'safari27.3'],
     },
     plugins: [proseComponents(), specimenExamples()],
     resolve: {

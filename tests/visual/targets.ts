@@ -96,6 +96,22 @@ export const targets: Target[] = [
     // should be identical — which is the thing worth catching if it breaks.
     schemes: ['light', 'dark'],
   },
+  // The release notes index, from fixed data so that it doesn't move as
+  // versions ship. The newest year is the main shot: the cards change layout
+  // at 30rem and 60rem, so it takes the full width set, and both schemes
+  // since every color on it is mode-dependent.
+  {
+    id: 'release-index',
+    schemes: ['light', 'dark'],
+  },
+  // The oldest year, for the paginator's other end and the open year picker.
+  // Neither changes layout between the extremes.
+  {
+    id: 'release-index-oldest',
+    route: '/test/release-index/oldest/',
+    widths: [1440, 375],
+    schemes: ['light', 'dark'],
+  },
   // The prose specimens under `/test/prose/`, one page per construct so a
   // change to one shows up in its own shots and a side effect on another in
   // that one's. All in both schemes, since every color in prose is
