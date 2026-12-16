@@ -8,6 +8,9 @@
  * with `command`/`commandfor`, so it needs no JavaScript. The design does not
  * draw the popover, so its appearance is borrowed from the year button that
  * opens it.
+ *
+ * The page opens on the newest year, so the back arrow goes to older years
+ * and forward to newer ones.
  */
 import type { ReleaseIndex } from '~/pages/release-notes/_release-index';
 import nightlyLogo from '~/assets/logos/firefox-nightly.svg';
@@ -30,7 +33,6 @@ const position = years.indexOf(year);
 // Newest first, so the year before this one in the list is the newer one.
 const newer = years[position - 1];
 const older = years[position + 1];
-const oldest = years.at(-1);
 // The cards show what is current, so they belong with the newest year only.
 const isNewestYear = position === 0;
 
@@ -102,8 +104,8 @@ const formatDate = (date: Temporal.PlainDate): string =>
     </ul>
 
     <nav class="pagination" aria-label="Years">
-      {newer ? (
-        <a class="step" href={yearHref(newer)} aria-label={`Newer: ${newer}`}>
+      {older ? (
+        <a class="step" href={yearHref(older)} aria-label={`Older: ${older}`}>
           <BackIcon width={24} height={24} aria-hidden="true" />
         </a>
       ) : (
@@ -122,9 +124,6 @@ const formatDate = (date: Temporal.PlainDate): string =>
           <span class="visually-hidden">Choose year, current: </span>
           {year}
         </button>
-        <span class="pagination-range" aria-hidden="true">
-          / {oldest}
-        </span>
 
         <div class="year-picker" id="year-picker" popover>
           <ul class="year-list" role="list">
@@ -142,8 +141,8 @@ const formatDate = (date: Temporal.PlainDate): string =>
         </div>
       </div>
 
-      {older ? (
-        <a class="step" href={yearHref(older)} aria-label={`Older: ${older}`}>
+      {newer ? (
+        <a class="step" href={yearHref(newer)} aria-label={`Newer: ${newer}`}>
           <ForwardIcon width={24} height={24} aria-hidden="true" />
         </a>
       ) : (
@@ -584,10 +583,7 @@ const formatDate = (date: Temporal.PlainDate): string =>
 
   .pagination-years {
     display: grid;
-    grid-auto-flow: column;
-    align-items: center;
     justify-self: center;
-    gap: var(--space-8);
   }
 
   .year-button {
@@ -615,11 +611,6 @@ const formatDate = (date: Temporal.PlainDate): string =>
     &:focus-visible {
       border-radius: 0.5rem;
     }
-  }
-
-  .pagination-range {
-    font-size: var(--text-body-xs);
-    text-box: trim-both cap alphabetic;
   }
 
   .year-picker {
