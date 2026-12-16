@@ -106,26 +106,24 @@ An HTML table scrolls the same way; don't add a wrapper.
 
 ## Definition lists
 
-Write the term, a blank line, then its description starting `: `:
+Write the term, then its description on the next line starting `: `:
 
+<!-- prettier-ignore -->
 ```md
 xCoord
-
 : The pixel along the horizontal axis.
 ```
 
-Put a blank line between the term and its description, as the imported release notes do.
+Put a blank line between one pair and the next.
 
 For more paragraphs or a nested list in a description, indent them two spaces so they line up with the description's text:
 
 <!-- prettier-ignore -->
 ```md
 options
-
 : An object containing the following properties:
 
   top
-
   : The number of pixels along the Y axis.
 ```
 

@@ -184,15 +184,17 @@ export function convertBody(body: string, options: ConvertOptions): Converted {
         out[termIndex] = term.replace(/^(\s*)-\s+/, '');
         // Pandoc form needs a blank line between pairs. Without it the next
         // term is read as a continuation of this definition, and both pairs
-        // collapse into a single `<dt>`/`<dd>`.
-        if (termIndex > 0 && out[termIndex - 1]?.startsWith(': ')) {
+        // collapse into a single `<dt>`/`<dd>`. Any non-blank line counts,
+        // not just a `: ` one: MDN writes a sentence per line, so the line
+        // before a term is often the last line of a longer description.
+        if (termIndex > 0 && (out[termIndex - 1] ?? '').trim() !== '') {
           out.splice(termIndex, 0, '');
         }
       }
-      // A blank line between the term and its definition too. Sätteri reads
-      // the pair the same either way, but Prettier has no definition lists:
-      // with `proseWrap: "never"` it reads a term and the `:` line after it as
-      // one paragraph and joins them. Separated, each is a block of its own.
+      // A blank line between the term and its definition too, but only for
+      // Prettier's sake: it has no definition lists, and would join a term
+      // and the `:` line after it into one paragraph. `writePage` removes it
+      // again once the page is formatted.
       out.push('');
       line = `: ${definition[2] ?? ''}`;
     }

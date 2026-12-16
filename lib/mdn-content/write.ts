@@ -35,7 +35,61 @@ export interface Page {
  */
 async function format(source: string, file: string): Promise<string> {
   const options = await prettier.resolveConfig(file);
-  return prettier.format(source, { ...options, filepath: file });
+  const formatted = await prettier.format(source, {
+    ...options,
+    filepath: file,
+  });
+  return tightenDefinitions(formatted);
+}
+
+/**
+ * Removes the blank line between each term and its description, which is the
+ * preferred authored form.
+ *
+ * `convertBody` has to emit that blank line, because Prettier has no
+ * definition lists: with `proseWrap: "never"` it reads a term and the `: `
+ * line under it as one paragraph and joins them into `Term : Description`.
+ * Kept apart through formatting, each survives as a block of its own, and the
+ * blank line can come out afterwards. Sätteri reads the pair the same either
+ * way.
+ *
+ * A blank line is dropped only where a non-blank line is followed by a blank
+ * line and then a `: ` line at the term's own indentation, outside code
+ * fences. The line before can't itself be a description, so the blank line
+ * that separates one pair from the next is left alone.
+ */
+function tightenDefinitions(source: string): string {
+  const lines = source.split('\n');
+  const out: string[] = [];
+  let fence: string | undefined;
+
+  for (const [index, line] of lines.entries()) {
+    const fenceMatch = /^\s*(`{3,}|~{3,})/.exec(line);
+    if (fenceMatch?.[1] !== undefined) {
+      const marker = fenceMatch[1];
+      if (fence === undefined) fence = marker;
+      else if (marker[0] === fence[0] && marker.length >= fence.length) {
+        fence = undefined;
+      }
+    }
+
+    if (fence === undefined && line === '' && index > 0) {
+      const term = lines[index - 1] ?? '';
+      const next = lines[index + 1] ?? '';
+      const indent = /^\s*/.exec(term)?.[0] ?? '';
+      if (
+        term.trim() !== '' &&
+        !term.trimStart().startsWith(': ') &&
+        next.startsWith(`${indent}: `)
+      ) {
+        continue;
+      }
+    }
+
+    out.push(line);
+  }
+
+  return out.join('\n');
 }
 
 /**
