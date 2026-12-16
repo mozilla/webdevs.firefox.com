@@ -268,38 +268,91 @@
   dt {
     margin: 0;
     text-box: trim-both cap alphabetic;
+    /* A long preference name has nowhere to break otherwise. `break-word`
+       rather than `anywhere`, because it leaves the term's min-content width
+       alone, and that width is what decides whether a pair goes side by side
+       below. */
+    overflow-wrap: break-word;
   }
 
   dd {
     margin: 0;
+    /* A second description keeps its leading margin, which is what separates
+       it from the first. */
+    margin-trim: block-end;
+
+    &:not(dd + dd) {
+      margin-trim: block;
+    }
   }
 
+  /* Stacked: the term above its description. Every pair starts out this way,
+     and some stay this way at any width — see the two-column rules below. */
   dl > div {
-    padding-block-start: var(--space-16);
+    display: grid;
+    /* Not `auto`, which grows to fit an unbreakable term and so never lets
+       the term's `overflow-wrap` break it. */
+    grid-template-columns: minmax(0, 1fr);
+    /* The design only has the two-column layout, so this is an
+       interpretation. 16 measures between trimmed text, and a term in code
+       has its chip's padding inside that, leaving the two almost touching. */
+    gap: var(--space-24);
+    padding-block: var(--space-16) var(--space-30);
     border-block-start: 0.0625rem solid var(--color-border);
+  }
 
-    /* Wide enough for two columns, at which point the term moves alongside. */
-    @container (width >= 26rem) {
-      /* Narrow: the term sits above its description in one column. */
-      display: grid;
-      gap: var(--space-16) 0;
-      grid-template-columns: 1fr 2fr;
+  /*
+   * Two columns, the term in the first third, once there is room for them.
+   *
+   * Not for a list of one pair: the columns are something to read down, and
+   * with nothing beside or below it a lone pair just looks misaligned.
+   *
+   * `:where()` keeps these at the specificity of `dl > div`, so the nested
+   * list rules below still override them.
+   */
+  @container (width >= 26rem) {
+    dl:where(:not(:has(> div:only-child))) > div {
+      /* Flex rather than grid, because a pair should wrap. A term too wide for
+         its third pushes the description onto a line of its own, so that pair
+         stacks rather than widening its first column. Each pair is its own
+         box, so a widened column would leave its description out of line
+         with every other pair's. */
+      display: flex;
+      flex-wrap: wrap;
       align-items: start;
-      padding-block-end: var(--space-30);
+      /* The thirds add up to the whole line, so any column gap would push
+         every description onto a line of its own. The term's padding is the
+         gap instead. */
+      column-gap: 0;
+
+      & dt {
+        flex: 1 0 calc(100% / 3);
+        /* Keeps a term clear of its description, and makes it wrap before
+           the two touch rather than after. */
+        padding-inline-end: var(--space-16);
+      }
+
+      & dd {
+        flex: 2 0 calc(200% / 3);
+      }
+    }
+
+    /* Several terms sharing a description, or a term with several, need the
+       columns placed explicitly, which flex can't do. They keep a grid, and
+       with it the wider first column a long term gives them. */
+    dl:where(:not(:has(> div:only-child)))
+      > div:where(:has(> dt + dt, > dd + dd)) {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
       grid-auto-flow: dense;
+      gap: var(--space-16) 0;
 
       & dt {
         grid-column: 1;
       }
+
       & dd {
         grid-column: 2;
-        /* A second description keeps its leading margin, which is what
-           separates it from the first. */
-        margin-trim: block-end;
-
-        &:not(dd + dd) {
-          margin-trim: block;
-        }
       }
     }
   }

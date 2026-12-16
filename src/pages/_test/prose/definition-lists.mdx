@@ -1,6 +1,6 @@
 ---
 title: Definition lists
-description: 'Terms and descriptions, including nested lists, several paragraphs, and grouped terms.'
+description: 'Terms and descriptions, including nested lists, several paragraphs, grouped terms, single pairs and long terms.'
 ---
 
 Terms reuse the heading treatment and descriptions sit in a second column, per node `42:2054`.
@@ -57,4 +57,41 @@ A term with two descriptions, and two terms sharing one description, which markd
     A pair of terms that share a single description.
   </dd>
 </dl>
+```
+
+## A single pair
+
+A list of one pair stays stacked at every width, since there is nothing beside or below it to make columns of:
+
+```mdx example
+`layout.forms.reveal-password-button.enabled`
+: Set to `true` to enable.
+```
+
+## Long terms
+
+A term too wide for its third pushes its description onto a line of its own, so that pair stacks while the others keep their columns. At narrow widths the term breaks rather than overflowing:
+
+```mdx example
+`security.insecure_connection_text.enabled`
+: Set to `true` to enable the text label for normal browsing mode.
+
+`security.insecure_connection_text.pbmode.enabled`
+: Set to `true` to enable the text label for private browsing mode.
+
+`browser.urlbar.trimHttps`
+: Set to `true` to trim the `https:` prefix from address bar URLs.
+```
+
+A stacked pair takes a description of several blocks the same way, here a nested list indented under it:
+
+```mdx example
+`image.avif.compliance_strictness`
+: Numeric value indicating a _strictness_ level. Permitted values are:
+  - `0`: Permissive.
+  - `1` **(default)**: Mixed.
+  - `2`: Strict.
+
+`image.avif.enabled`
+: Set to `true` to enable.
 ```

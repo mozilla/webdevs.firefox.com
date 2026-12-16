@@ -35,11 +35,158 @@ export interface Page {
  */
 async function format(source: string, file: string): Promise<string> {
   const options = await prettier.resolveConfig(file);
-  const formatted = await prettier.format(source, {
-    ...options,
-    filepath: file,
-  });
-  return tightenDefinitions(formatted);
+  const run = (text: string): Promise<string> =>
+    prettier.format(text, { ...options, filepath: file });
+
+  const { source: sheltered, blocks } = shelterNestedBlocks(source);
+  const formattedBlocks = await Promise.all(
+    blocks.map(async ({ lines, isLoose }) => {
+      const formatted = await run(lines.join('\n'));
+      return { lines: formatted.trimEnd().split('\n'), isLoose };
+    }),
+  );
+  return tightenDefinitions(
+    restoreNestedBlocks(await run(sheltered), formattedBlocks),
+  );
+}
+
+/** A description's nested content, held back from Prettier. */
+interface NestedBlock {
+  /** Dedented to column 0. */
+  lines: string[];
+  /** Whether a blank line separated it from the description's paragraph. */
+  isLoose: boolean;
+}
+
+/**
+ * Marks the paragraph a nested block is restored after. A bare word, so
+ * Prettier carries it along wherever it moves the paragraph's text.
+ */
+const BLOCK_MARKER = 'MDNCONTENTNESTEDBLOCK';
+const BLOCK_MARKER_PATTERN = new RegExp(String.raw` ${BLOCK_MARKER}(\d+)$`);
+
+/** A continuation line that opens a block rather than continuing a paragraph. */
+const BLOCK_START = /^(?:[-*+]\s|\d+[.)]\s|`{3,}|~{3,}|>|\|)/;
+
+/**
+ * Takes each description's nested content — a list, fence, quote or further
+ * paragraph indented under a `: ` line — out of the source, leaving a marker
+ * at the end of the description's own paragraph.
+ *
+ * Prettier has no definition lists, so it reads the `: ` line as an ordinary
+ * paragraph, and an indented list under it as lazy continuation lines of that
+ * paragraph. `proseWrap: "never"` then joins them, giving `Permitted values
+ * are: - \`0\`: Permissive. - \`1\`: …` on one line. Formatted on its own, the
+ * block is just a list, which Prettier handles.
+ *
+ * Indented lines before the first block are left in place: MDN writes a
+ * sentence per line, so those are the rest of the description's paragraph,
+ * and joining them is exactly what Prettier is there for.
+ */
+function shelterNestedBlocks(source: string): {
+  source: string;
+  blocks: NestedBlock[];
+} {
+  const lines = source.split('\n');
+  const out: string[] = [];
+  const blocks: NestedBlock[] = [];
+  let fence: string | undefined;
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index] ?? '';
+
+    const fenceMatch = /^(`{3,}|~{3,})/.exec(line);
+    if (fenceMatch?.[1] !== undefined) {
+      const marker = fenceMatch[1];
+      if (fence === undefined) fence = marker;
+      else if (marker[0] === fence[0] && marker.length >= fence.length) {
+        fence = undefined;
+      }
+    }
+    if (fence !== undefined || !line.startsWith(': ')) {
+      out.push(line);
+      continue;
+    }
+
+    const end = continuationEnd(lines, index + 1);
+    const continuation = lines.slice(index + 1, end);
+    index = end - 1;
+
+    const start = continuation.findIndex(
+      (text) => text.trim() === '' || BLOCK_START.test(text.trimStart()),
+    );
+    if (start === -1) {
+      out.push(line, ...continuation);
+      continue;
+    }
+
+    const paragraph = [line, ...continuation.slice(0, start)];
+    const last = paragraph.length - 1;
+    paragraph[last] =
+      `${paragraph[last] ?? ''} ${BLOCK_MARKER}${blocks.length}`;
+    out.push(...paragraph);
+
+    const rest = continuation.slice(start);
+    const firstContent = rest.findIndex((text) => text.trim() !== '');
+    const content = rest.slice(firstContent);
+    const indent = Math.min(
+      ...content
+        .filter((text) => text.trim() !== '')
+        .map((text) => /^\s*/.exec(text)?.[0].length ?? 0),
+    );
+    blocks.push({
+      lines: content.map((text) => text.slice(indent)),
+      isLoose: firstContent > 0,
+    });
+  }
+
+  return { source: out.join('\n'), blocks };
+}
+
+function isIndented(line: string | undefined): boolean {
+  return line !== undefined && /^\s+\S/.test(line);
+}
+
+/**
+ * Where a description's continuation ends, given the line after its `: `
+ * line: past every indented line, and every run of blank lines that has
+ * another indented line after it.
+ */
+function continuationEnd(lines: string[], from: number): number {
+  let end = from;
+  for (;;) {
+    if (isIndented(lines[end])) {
+      end += 1;
+      continue;
+    }
+    let after = end;
+    while (lines[after]?.trim() === '') after += 1;
+    if (after === end || !isIndented(lines[after])) return end;
+    end = after;
+  }
+}
+
+/**
+ * Puts each block `shelterNestedBlocks` took out back after its marker,
+ * indented two spaces, which is where Sätteri reads it as part of the
+ * description.
+ */
+function restoreNestedBlocks(source: string, blocks: NestedBlock[]): string {
+  const out: string[] = [];
+  for (const line of source.split('\n')) {
+    const match = BLOCK_MARKER_PATTERN.exec(line);
+    const block = match ? blocks[Number(match[1])] : undefined;
+    if (match === null || block === undefined) {
+      out.push(line);
+      continue;
+    }
+    out.push(
+      line.slice(0, match.index),
+      ...(block.isLoose ? [''] : []),
+      ...block.lines.map((text) => (text === '' ? '' : `  ${text}`)),
+    );
+  }
+  return out.join('\n');
 }
 
 /**
