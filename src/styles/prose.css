@@ -191,7 +191,10 @@
       /* 0.125 gap + 0.75 icon */
       padding-inline-start: 0.875rem;
       background-color: var(--color-link-purple);
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M2.25 3c-.83 0-1.5.67-1.5 1.5v7.25c0 .83.67 1.5 1.5 1.5H9.5c.83 0 1.5-.67 1.5-1.5v-3H9.75v3q-.02.23-.25.25H2.25a.25.25 0 0 1-.25-.25V4.5c0-.14.11-.25.25-.25h3V3z'/%3E%3Cpath d='m10.15 7.15-1.2-1.2-2.5 2.5-.9-.9 2.5-2.5-1.2-1.2A.5.5 0 0 1 7.21 3h3.29c.28 0 .5.22.5.5v3.3a.5.5 0 0 1-.85.35'/%3E%3C/svg%3E");
+      mask-image: var(
+        --link-marker,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M2.25 3c-.83 0-1.5.67-1.5 1.5v7.25c0 .83.67 1.5 1.5 1.5H9.5c.83 0 1.5-.67 1.5-1.5v-3H9.75v3q-.02.23-.25.25H2.25a.25.25 0 0 1-.25-.25V4.5c0-.14.11-.25.25-.25h3V3z'/%3E%3Cpath d='m10.15 7.15-1.2-1.2-2.5 2.5-.9-.9 2.5-2.5-1.2-1.2A.5.5 0 0 1 7.21 3h3.29c.28 0 .5.22.5.5v3.3a.5.5 0 0 1-.85.35'/%3E%3C/svg%3E")
+      );
       mask-repeat: no-repeat;
       /*
        * Centered in the pseudo-element's content box, which is the font's
@@ -201,6 +204,19 @@
        */
       mask-position: right calc(50% + 0.0625rem);
       mask-size: 0.75rem 1rem;
+    }
+
+    /*
+     * MDN links swap the marker for MDN's M, knocked out of a rounded square
+     * so it doesn't read as a letter of the link text. The square fills the
+     * same 10-unit area of the 12×16 box as the generic marker. The M is
+     * MDN's logo letter, untouched, scaled to 7.5 wide; at that size its own
+     * strokes are under a pixel, so the mask strokes it 1.5 units thicker,
+     * clipped to its own height so only the stroke widths grow and the ends
+     * stay flat.
+     */
+    &[href^='https://developer.mozilla.org/'] {
+      --link-marker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3CclipPath id='c'%3E%3Crect x='-2' width='28' height='21.17'/%3E%3C/clipPath%3E%3Cmask id='m'%3E%3Crect x='1' y='3.125' width='10' height='10' rx='1.5' fill='white'/%3E%3Cpath transform='translate(2.476 4.942) scale(0.301)' stroke='black' stroke-width='1.5' clip-path='url(%23c)' d='M9.4 0 2.81 21.17H.12L6.69 0H9.4Zm2.38 0v21.17H9.4V0h2.4Zm9.27 0-6.56 21.17H11.8L18.36 0h2.69Zm2.39 0v21.17h-2.4V0h2.4Z'/%3E%3C/mask%3E%3Crect x='1' y='3.125' width='10' height='10' rx='1.5' mask='url(%23m)'/%3E%3C/svg%3E");
     }
   }
 

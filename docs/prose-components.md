@@ -11,7 +11,7 @@ These are fully styled; just write the markdown.
 - Headings, `##` to `######`.
 - Paragraphs, **bold**, _italic_ and ~~strikethrough~~.
 - Inline `code`, including as link text.
-- Links. External links get their marker automatically.
+- Links. External links get their marker automatically, and links to MDN get the MDN logo instead.
 - Bulleted and numbered lists, including nested.
 - Images (see [Images](#images)).
 - Tables (see [Tables](#tables)).
