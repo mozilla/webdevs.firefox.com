@@ -2,6 +2,8 @@
 
 What you can use in an MDX article. Every example is rendered on a specimen page under `/test/prose/`, which lists them, when running `pnpm dev`.
 
+For the block at the top of the page, see [Frontmatter](./frontmatter.md).
+
 Don't hard-wrap: write each paragraph or list item on one line and let your editor wrap it. `pnpm format` unwraps any that are.
 
 ## Plain markdown

@@ -45,6 +45,13 @@ const imageURL = image ? new URL(image, Astro.site) : undefined;
 <link rel="icon" type="image/svg+xml" href={faviconURL} />
 <link rel="icon" href="/favicon.ico" />
 
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title="Firefox for Web Developers"
+  href="/rss.xml"
+/>
+
 <meta property="og:type" content="website" />
 <meta property="og:title" content={title} />
 {description && <meta property="og:description" content={description} />}

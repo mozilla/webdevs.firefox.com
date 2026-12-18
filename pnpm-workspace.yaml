@@ -2,5 +2,3 @@ engineStrict: true
 allowBuilds:
   esbuild: true
   sharp: true
-minimumReleaseAgeExclude:
-  - astro@7.3.1

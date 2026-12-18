@@ -1,0 +1,249 @@
+---
+/**
+ * The blog index — Figma frame `42:2003` (dark `42:3884`): an intro, one
+ * page of posts, and a paginator.
+ *
+ * The design has a column of tag filters to the left of the posts. Posts
+ * have no tags yet, so it isn't built, and the posts center under the intro
+ * instead of sitting to the right of an empty column.
+ */
+import { pageHref, type IndexPage } from '~/pages/blog/_posts';
+import PostList from '~/components/PostList/index.astro';
+import Pagination from '~/components/Pagination/index.astro';
+
+interface Props {
+  page: IndexPage;
+}
+
+const { page } = Astro.props;
+const { posts, first, last, total, pageCount } = page;
+const n = page.page;
+---
+
+<div class="index wrapper">
+  <header class="intro">
+    <h1>Blog</h1>
+    {total <= 3 && <p>There isn't much here yet. But give it time…</p>}
+  </header>
+
+  <section class="results">
+    <h2 class="count slash-label">
+      <span class="range">
+        {first}-{last}
+      </span>{' '}
+      of {total} Entries
+    </h2>
+
+    <PostList class="list" posts={posts} headingOffset={2} />
+
+    {pageCount > 1 && (
+      <Pagination
+        class="page-pagination"
+        label="Pages"
+        back={
+          n > 1 ? { href: pageHref(n - 1), label: 'Newer posts' } : undefined
+        }
+        forward={
+          n < pageCount
+            ? { href: pageHref(n + 1), label: 'Older posts' }
+            : undefined
+        }
+      >
+        {/*
+          The page number is an input, and Enter goes to the page typed. A
+          static site can't map a GET form's query onto `/blog/page/<n>/`, so
+          the script does the navigating, and without it submitting would
+          only reload this page. So the input is disabled until the script
+          enables it: it still shows and reads as the page number, but doesn't
+          offer what it can't do.
+        */}
+        <form class="position page-jump" data-page={n}>
+          <label>
+            <span class="visually-hidden">Page</span>
+            <input
+              class="current"
+              type="number"
+              name="page"
+              value={n}
+              min="1"
+              max={pageCount}
+              step="1"
+              required
+              inputmode="numeric"
+              enterkeyhint="go"
+              disabled
+            />
+          </label>
+          <span class="of"></span>
+          <span>{pageCount}</span>
+        </form>
+      </Pagination>
+    )}
+  </section>
+</div>
+
+<style>
+  /* The same shape as the release notes index, which the intro matches. */
+  .index {
+    display: grid;
+    justify-items: center;
+    padding-block: var(--space-40) var(--space-80);
+
+    /* The design's 202 from the page top to the headline, less the 80 the
+       header occupies, and 150 above the footer. */
+    @media (width >= 60rem) {
+      padding-block: 7.625rem 9.375rem;
+    }
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-32);
+    inline-size: 100%;
+    max-inline-size: 43.5rem;
+    text-align: center;
+
+    & h1 {
+      color: var(--color-heading);
+      /* 64 with -1.92 tracking, in the regular width: a local style in the
+         design, not the condensed title-lg. */
+      font-family: var(--font-mozilla-headline);
+      font-size: clamp(2.5rem, 10vw, 4rem);
+      font-weight: 600;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      text-box: trim-both cap alphabetic;
+    }
+
+    & p {
+      font-size: var(--text-body-xs);
+      line-height: var(--leading-body);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  .results {
+    inline-size: 100%;
+    max-inline-size: 73.1875rem;
+    /* The design's 60 from the intro to the count, positional. */
+    margin-block-start: 3.75rem;
+  }
+
+  .count {
+    font-weight: 500;
+    line-height: var(--leading-body);
+
+    /* The slashes are bold in the design, like the range after them. */
+    &::before {
+      font-weight: 600;
+    }
+  }
+
+  .range {
+    color: var(--color-heading);
+    font-weight: 600;
+  }
+
+  .list {
+    /* 10 below the count, as in the release index. */
+    margin-block-start: 0.625rem;
+  }
+
+  .page-pagination {
+    /* The design's 60, positional. */
+    margin-block-start: 3.75rem;
+  }
+
+  .position {
+    display: grid;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: var(--space-8);
+    font-size: var(--text-body-xs);
+    line-height: var(--leading-body);
+  }
+
+  /* Drawn as a slash and read as "of", so the whole reads "Page 3 of 11" */
+  .of::before {
+    content: '/' / 'of';
+  }
+
+  /* Drawn as the design's boxed page number, sized to the number in it. */
+  .current {
+    box-sizing: content-box;
+    field-sizing: content;
+    /* Emptied while typing, it keeps one digit's width rather than closing up. */
+    min-inline-size: 1ch;
+    block-size: 2rem;
+    padding-block: 0;
+    padding-inline: 0.625rem;
+    border: 0.0625rem solid var(--color-border);
+    border-radius: 0.5rem;
+    background: none;
+    color: var(--color-heading);
+    font-size: var(--text-button-sm);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    text-align: center;
+    appearance: textfield;
+    transition: background-color 150ms ease;
+
+    /* Not in the design, which draws the box only at rest. Disabled, before
+       the script runs, it looks the same at rest but doesn't respond. Its
+       color is unaffected: the UA's disabled gray loses to the one above. */
+    &:enabled:is(:hover, :focus) {
+      background-color: var(--color-background-spot);
+    }
+
+    &:focus-visible {
+      border-radius: 0.5rem;
+    }
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+  }
+</style>
+
+<script>
+  import { pageHref } from '~/pages/blog/_page-href';
+
+  /* Submitting only happens once the input passes its own `min`, `max`,
+     `step` and `required`, so the number here is always a real page. */
+  for (const form of document.querySelectorAll<HTMLFormElement>('.page-jump')) {
+    const input = form.querySelector('input');
+    if (input === null) continue;
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const page = Number(new FormData(form).get('page'));
+      if (page === Number(form.dataset.page)) return;
+      location.assign(pageHref(page));
+    });
+
+    /*
+     * Focusing selects the whole number, so typing replaces it. A click
+     * focuses on `mousedown`, and the `mouseup` that follows would place the
+     * caret and drop the selection, so that one `mouseup` is cancelled. Only
+     * when the click is what focused it: a click in an already focused input
+     * should still place the caret.
+     */
+    let isFocusingClick = false;
+    input.addEventListener('mousedown', () => {
+      isFocusingClick = document.activeElement !== input;
+    });
+    input.addEventListener('mouseup', (event) => {
+      if (isFocusingClick) event.preventDefault();
+      isFocusingClick = false;
+    });
+    input.addEventListener('focus', () => {
+      input.select();
+    });
+
+    // Disabled in the markup, since it can't navigate without this script.
+    input.disabled = false;
+  }
+</script>

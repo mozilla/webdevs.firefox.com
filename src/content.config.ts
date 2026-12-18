@@ -1,7 +1,8 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+import { withHeroImage } from '~/components/ArticleHero/hero-image';
 import { isEnabled } from '~/pages/_test/_test-pages';
 
 /**
@@ -21,11 +22,12 @@ const releaseNotes = defineCollection({
      */
     generateId: ({ entry }) => entry.replace(/\/index\.mdx$/, ''),
   }),
-  schema: z.object({
-    title: z.string().optional(),
-    shortTitle: z.string().optional(),
-    version: z.string().optional(),
-  }),
+  schema: ({ image }) =>
+    withHeroImage(image, {
+      title: z.string().optional(),
+      shortTitle: z.string().optional(),
+      version: z.string().optional(),
+    }),
 });
 
 /**
@@ -37,7 +39,74 @@ const releaseNotes = defineCollection({
  */
 const experiments = defineCollection({
   loader: glob({ pattern: 'index.mdx', base: './src/content/experiments' }),
-  schema: z.object({ title: z.string() }),
+  schema: ({ image }) => withHeroImage(image, { title: z.string() }),
+});
+
+/**
+ * Blog authors, one YAML file each in `src/content/authors/`, named for the id
+ * a post's `author` names. Avatars are in `avatars/` beside them.
+ *
+ * Files starting with `_` are left out, so `_template.yaml` can document the
+ * fields without becoming an author. The id is the file name verbatim, for the
+ * same reason as `releaseNotes`'.
+ *
+ * The exclusion is a negated pattern rather than `[!_]*.yaml`: the initial
+ * load accepts that bracket form, but the dev server's file watcher matches
+ * changed files with picomatch, which doesn't, so edits were never reloaded.
+ * https://github.com/withastro/astro/issues/19115
+ */
+const authors = defineCollection({
+  loader: glob({
+    pattern: ['*.yaml', '!_*.yaml'],
+    base: './src/content/authors',
+    generateId: ({ entry }) => entry.replace(/\.yaml$/, ''),
+  }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      /** One short paragraph, plain text. */
+      bio: z.string(),
+      /**
+       * Link text to URL, such as `Website` or `Mastodon`, shown in the
+       * author block in the order written.
+       */
+      links: z.record(z.string(), z.url()).optional(),
+      avatar: image(),
+    }),
+});
+
+/**
+ * Blog posts, at `src/content/blog/<year>/<slug>/index.mdx` and rendered at
+ * `/blog/[year]/[slug]/`.
+ *
+ * The URL's year comes from `date`, and `_posts.ts` fails the build if the
+ * folder's year disagrees with it. The id is the `<year>/<slug>` path
+ * verbatim, for the same reason as `releaseNotes`'.
+ */
+const blog = defineCollection({
+  loader: glob({
+    pattern: '*/*/index.mdx',
+    base: './src/content/blog',
+    generateId: ({ entry }) => entry.replace(/\/index\.mdx$/, ''),
+  }),
+  schema: ({ image }) =>
+    withHeroImage(image, {
+      title: z.string(),
+      /*
+       * YAML reads a bare `2026-06-29` as a Date at UTC midnight, which
+       * `_posts.ts` turns back into a plain date. A quoted date is a string,
+       * and is rejected so that every post writes it the same way.
+       */
+      date: z.date({ error: 'Write `date` unquoted, as YYYY-MM-DD' }),
+      /** The index row's second line, and the page's meta description. */
+      summary: z.string(),
+      author: reference('authors'),
+      /**
+       * Shown on the index, falling back to `heroImage`. Decorative beside
+       * the title, so it has no alt text of its own.
+       */
+      thumbnail: image().optional(),
+    }),
 });
 
 /**
@@ -56,4 +125,10 @@ const specimens = defineCollection({
   schema: z.object({ title: z.string(), description: z.string() }),
 });
 
-export const collections = { releaseNotes, experiments, specimens };
+export const collections = {
+  releaseNotes,
+  experiments,
+  authors,
+  blog,
+  specimens,
+};

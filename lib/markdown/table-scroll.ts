@@ -25,7 +25,7 @@ import type { HastParentContent } from 'satteri';
  *
  * Both visitors are needed because a table written as markdown arrives as an
  * `element` while one written as JSX arrives as an `mdxJsxFlowElement` — see
- * the note about JSX bypassing the parser in `CLAUDE.md`.
+ * the note about JSX bypassing the parser in `lib/markdown/AGENTS.md`.
  *
  * `wrapNode` rather than returning a replacement node: it states the
  * intent directly, and a visitor that returned a `div` containing the very

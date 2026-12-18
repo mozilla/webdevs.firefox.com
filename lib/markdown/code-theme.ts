@@ -1,7 +1,7 @@
 import type { ThemeRegistrationRaw } from 'shiki';
 
 /**
- * The Shiki theme, built from the design's `Code *` variables.
+ * The Shiki theme.
  *
  * Every color below is a CSS custom property rather than a hex, and that is
  * what lets one theme serve both color schemes. Shiki does not parse the
@@ -12,87 +12,54 @@ import type { ThemeRegistrationRaw } from 'shiki';
  * CSS rules to choose between them, which is the job `light-dark()` already
  * does everywhere else on the site.
  *
- * ## What the design specifies
+ * ## Where it comes from
  *
- * One sample, in CSS, drawn in all four Code Block frames — light `42:1688`,
- * dark `42:3569`, and the header variant `42:2106`. Its fills are bound to
- * the `Code *` variables, so six roles are spec'd and no more:
+ * The Figma file draws one CSS sample with five hues, which is too few to
+ * build on. Most token kinds came out plain, and numbers and function names
+ * shared a red that read as an error state. So this theme isn't taken from
+ * the design. The roles follow VS Code's default themes, which most readers
+ * already know, and the values are tuned to sit on the site's lavender and
+ * deep-purple code background. Every value clears 4.5:1 against it.
  *
- * - comment — green
- * - property name — purple
- * - keyword value (`auto`, `stretch`) — orange
- * - number and function name (`0`, `anchor-size`) — red
- * - type selector (`select`) — yellow
- * - everything else, including punctuation, units and the rest of the
- *   selector — code text
+ * - **comment** (jade) — deliberately not muted, unlike most editor
+ *   themes. In a blog post's sample the comments are usually the
+ *   explanation, so they should be as easy to read as the code. Jade
+ *   rather than VS Code's green, so it stays distinct from strings. Upright
+ *   like everything else, because no span in the design is italic.
+ * - **keyword** (pink) — words the language defines for control and
+ *   declaration: `const`, `return`, `import`, `@media`, `!important`.
+ * - **function** (blue) — functions, called or defined, including CSS
+ *   functions like `calc()` and `var()`.
+ * - **string** (green).
+ * - **constant** (orange) — literal values: numbers and their units,
+ *   `true` and `null`, CSS keyword values like `auto`, hex colors, regular
+ *   expressions and escapes.
+ * - **type** (yellow) — what a thing *is*: HTML tags, every part of a CSS
+ *   selector, class names, types, JSX components.
+ * - **property** (cyan) — the name of a thing being set or read: CSS
+ *   properties, object keys, HTML attributes, `a.b`'s `b`.
+ * - **variable** (lavender) — CSS custom properties and shell variables.
+ *   Custom properties are most of what this site writes about, so they get
+ *   their own color rather than borrowing the property color. Plain
+ *   JavaScript identifiers stay as text. Coloring every identifier is the
+ *   one VS Code habit not taken, because in JavaScript it leaves almost
+ *   nothing uncolored, and then nothing stands out.
+ * - **punctuation** — a step quieter than the text, so the structure
+ *   recedes behind the names.
  *
- * No other language appears anywhere in the file, so every scope below that
- * isn't CSS is an extrapolation. The rule used to extrapolate is the one the
- * sample itself follows: **color the semantic payload, leave the syntax
- * plain.** That reads the six roles as:
+ * ## CSS coverage
  *
- * - **green** — comments, and nothing else.
- * - **purple** — the name of a thing being set: CSS property, object or JSON
- *   key, HTML and JSX attribute name, property access.
- * - **orange** — a word the language itself defines: CSS keyword values,
- *   `const` and `return`, `true` and `null`, `this`.
- * - **red** — numbers and function names, together in one color because the
- *   sample gives `0` and `anchor-size` the same red.
- * - **yellow** — a tag or type name: CSS type selector, HTML tag, class and
- *   type names, JSX components.
- * - **code text** — punctuation, operators, units, plain identifiers.
+ * The CSS grammar recognizes functions and keyword values from allowlists,
+ * so modern CSS used to come out barely highlighted. `css-grammar-patch.ts`
+ * fills those gaps, so this theme can assume a function is scoped as one.
  *
- * ## Where this departs from the frame
- *
- * The sample is hand-colored and not self-consistent, so it cannot be
- * transcribed scope by scope. `stretch` is orange as a keyword value while
- * `self-inline` inside `anchor-size(...)` is plain, though both are keyword
- * values. This theme takes the consistent reading: a keyword value is orange
- * wherever it appears.
- *
- * The unit in `1lh` is the one inconsistency kept. It is plain in the sample
- * while the `1` is red, and that is worth keeping because a unit welded to
- * its number reads as a single value — coloring half of it splits something
- * the eye takes as one token.
- *
- * `::picker` being plain while `select` is yellow is also kept, and it is
- * what fixes yellow's meaning: a tag or type name is yellow, and the rest of
- * the selector syntax — pseudo-elements, classes, ids, attribute selectors —
- * is plain. A stylesheet written in class selectors therefore has a
- * mostly-plain left-hand side, which is what the frame shows.
- *
- * ## The CSS grammar's property list is an allowlist
- *
- * TextMate's CSS grammar recognizes properties from a fixed list, and that
- * list is older than most of what this site writes about: `margin` gets
- * `support.type.property-name`, `position-area` — which the design's own
- * sample uses — gets only `meta.property-name`. Both are purple here for
- * that reason, and the cost is that a *nested* selector picks up the same
- * scope, so `& a { … }` colors the `a` as if it were a property. That is the
- * right way round to be wrong on a site about new CSS: an unrecognized
- * property is guaranteed to appear in a release note, while a nested bare
- * type selector is rarer and merely lands on the wrong color rather than
- * losing one.
- *
- * The value side of an unrecognized declaration can't be rescued here at all.
- * The grammar gives up and emits `: self-block-end span-self-inline-end;` —
- * colon and semicolon included — as a single `meta.property-value` token, so
- * coloring it would color the punctuation the design leaves plain. Those
- * values stay plain until the upstream grammar learns the property.
- *
- * ## Strings
- *
- * The design has no string in it. A CSS sample can avoid them, and nothing
- * else is drawn, so the commonest token in every other language has no
- * specified color and all five hues are already spoken for. It gets
- * `--color-code-blue`, which is derived from two of them rather than picked —
- * `tokens.css` sets out the derivation.
- *
- * ## Font styles
- *
- * Only markdown's own bold and italic set one. Every span in the design is
- * upright at a single weight, so nothing here italicizes a comment or bolds a
- * keyword the way a stock theme would.
+ * Property *names* still come from an allowlist: `margin` gets
+ * `support.type.property-name`, `position-area` gets only
+ * `meta.property-name`. Both get the property color here. The cost is that
+ * a *nested* bare type selector picks up the same scope, so `& a { … }`
+ * colors the `a` as if it were a property. That is the right way round to
+ * be wrong on a site about new CSS. An unrecognized property is certain to
+ * appear in a release note, and a nested bare type selector is rarer.
  *
  * ## Scope precedence
  *
@@ -100,18 +67,22 @@ import type { ThemeRegistrationRaw } from 'shiki';
  * dot-separated segments, so the exceptions below are expressed by being more
  * specific rather than by their order in this array: `keyword.operator` beats
  * `keyword`, `support.type.property-name` beats `support.type`, and
- * `entity.other.attribute-name.css` beats `entity.other.attribute-name`.
- * Adding a rule that is *less* specific than one already here will do
- * nothing, however far down the list it goes.
+ * `entity.other.attribute-name.class.css` beats
+ * `entity.other.attribute-name`. Adding a rule that is *less* specific than
+ * one already here will do nothing, however far down the list it goes.
  */
 
 const text = 'var(--color-code-text)';
-const green = 'var(--color-code-green)';
-const purple = 'var(--color-code-purple)';
-const orange = 'var(--color-code-orange)';
-const red = 'var(--color-code-red)';
-const yellow = 'var(--color-code-yellow)';
-const blue = 'var(--color-code-blue)';
+const punctuation = 'var(--color-code-punctuation)';
+const comment = 'var(--color-code-comment)';
+const keyword = 'var(--color-code-keyword)';
+const fn = 'var(--color-code-function)';
+const string = 'var(--color-code-string)';
+const constant = 'var(--color-code-constant)';
+const type = 'var(--color-code-type)';
+const property = 'var(--color-code-property)';
+const variable = 'var(--color-code-variable)';
+const deleted = 'var(--color-code-deleted)';
 
 export const codeTheme = {
   name: 'firefox-devs',
@@ -120,16 +91,81 @@ export const codeTheme = {
   type: 'light',
   fg: text,
   /* The background belongs to `.code-block`, which wraps every block whether
-     or not it has variants — see `prose.css`. */
+     or not it has variants — see `code-block.css`. */
   bg: 'transparent',
   settings: [
-    /* Comments */
     {
       scope: ['comment', 'punctuation.definition.comment', 'string.comment'],
-      settings: { foreground: green },
+      settings: { foreground: comment },
     },
 
-    /* The name of a thing being set */
+    {
+      scope: [
+        'keyword',
+        'storage',
+        /* `new`, `typeof`, `of` and the like are words rather than symbols,
+           so these escape the operator rule below. */
+        'keyword.operator.new',
+        'keyword.operator.expression',
+        'keyword.operator.logical.css', // `and`, `not` in a media query
+        'keyword.other.important',
+        'punctuation.definition.keyword', // the `@` of an at-rule
+        'variable.language', // this, super
+      ],
+      settings: { foreground: keyword },
+    },
+
+    {
+      scope: [
+        'entity.name.function',
+        'support.function',
+        'variable.function',
+        'entity.name.command', // the command in a shell line
+      ],
+      settings: { foreground: fn },
+    },
+
+    {
+      scope: ['string', 'punctuation.definition.string', 'markup.inline.raw'],
+      settings: { foreground: string },
+    },
+
+    {
+      scope: [
+        'constant',
+        'support.constant', // CSS `auto`, `stretch`, named colors
+        'keyword.other.unit', // the `rem` in `1rem`, welded to its number
+        'string.regexp',
+        'keyword.operator.quantifier.regexp',
+        'keyword.operator.or.regexp',
+        'keyword.other.back-reference.regexp',
+        'punctuation.definition.group.regexp',
+        'punctuation.definition.character-class.regexp',
+        'string.regexp punctuation.definition.string', // the slashes
+        'string.regexp keyword.other', // the flags
+        'punctuation.definition.constant', // the `#` of a hex color
+      ],
+      settings: { foreground: constant },
+    },
+
+    {
+      scope: [
+        'entity.name.tag', // HTML tag, CSS type selector, `&`
+        'entity.name.type',
+        'entity.name.class',
+        'entity.other.inherited-class',
+        'support.class',
+        'support.type',
+        'entity.other.attribute-name.class.css',
+        'entity.other.attribute-name.id.css',
+        'entity.other.attribute-name.pseudo-class.css',
+        'entity.other.attribute-name.pseudo-element.css',
+        'entity.other.attribute-name.parent-selector.css',
+        'meta.selector.css punctuation.definition.entity.css', // the `.` and `:`
+      ],
+      settings: { foreground: type },
+    },
+
     {
       scope: [
         'support.type.property-name', // CSS property, JSON key
@@ -137,83 +173,52 @@ export const codeTheme = {
         'meta.object-literal.key',
         'variable.other.property', // the `b` in `a.b`
         'variable.other.object.property',
+        'variable.object.property', // `#priv`
         'entity.other.attribute-name', // HTML and JSX attributes
         'entity.name.tag.yaml', // a YAML key, not a tag
         'punctuation.support.type.property-name', // the quotes on a JSON key
       ],
-      settings: { foreground: purple },
+      settings: { foreground: property },
     },
 
-    /* Words the language itself defines */
     {
       scope: [
-        'keyword',
-        'storage',
-        'constant.language', // true, false, null, undefined
-        'variable.language', // this, super
-        'support.constant', // CSS `auto`, `stretch`, named colors
+        'variable.css', // a custom property being declared
+        'variable.argument.css', // and read, inside `var()`
+        'variable.scss',
+        'variable.other.normal.shell',
+        'variable.other.assignment.shell',
+        'variable.other.special.shell',
+        'variable.other.positional.shell',
       ],
-      settings: { foreground: orange },
+      settings: { foreground: variable },
     },
 
-    /* Numbers, and the names of functions called */
-    {
-      scope: [
-        'constant.numeric',
-        'constant.other.color',
-        'constant.character.escape',
-        'entity.name.function',
-        'support.function',
-        'variable.function',
-      ],
-      settings: { foreground: red },
-    },
-
-    /* Tag and type names */
-    {
-      scope: [
-        'entity.name.tag', // HTML tag, CSS type selector
-        'entity.name.type',
-        'entity.name.class',
-        'entity.other.inherited-class',
-        'support.class',
-        'support.type',
-      ],
-      settings: { foreground: yellow },
-    },
-
-    /* Strings */
-    {
-      scope: [
-        'string',
-        'punctuation.definition.string',
-        'string.regexp',
-        'markup.underline.link',
-      ],
-      settings: { foreground: blue },
-    },
-
-    /* Syntax, which the design leaves plain. Each of these is more specific
-       than the rule it overrides, so it wins wherever both match. */
     {
       scope: [
         'punctuation',
         'keyword.operator', // =, =>, +, and CSS combinators
-        'keyword.other.unit', // the `lh` in `1lh`
+        'meta.brace',
+        'punctuation.definition.tag', // < and > around an HTML tag
+      ],
+      settings: { foreground: punctuation },
+    },
+
+    /* Back to plain text. Each of these is more specific than the rule it
+       overrides, so it wins wherever both match. */
+    {
+      scope: [
         'variable.parameter',
-        'entity.other.attribute-name.css', // attribute, class, id selectors
-        'entity.other.attribute-name.pseudo-class.css',
-        'entity.other.attribute-name.pseudo-element.css',
-        /* The shell grammar scopes every bare argument as an unquoted
-           string, which would turn most of a command line into one blue
-           run. A word is not a string for having no quotes round it. */
-        'string.unquoted',
         /* `${…}` in a template literal is code, so it reads as code. The
            scopes inside it still win where they are more specific. */
         'meta.template.expression',
+        /* The shell grammar scopes every bare argument as an unquoted
+           string, which would turn most of a command line green. A word is
+           not a string for having no quotes round it. */
+        'string.unquoted',
         /* The MDX grammar scopes markdown's own delimiters as strings —
            backticks, `**`, link brackets, fence markers — which would make
-           every run of syntax blue. A link's destination is
+           every run of syntax green. A link's destination is
            `string.other.link`, which none of these match, so it stays a
            string. */
         'string.other.begin',
@@ -228,16 +233,19 @@ export const codeTheme = {
     },
 
     /* Markdown, where bold and italic are the content rather than
-       highlighting. A diff's inserted lines share the comment's green, which
-       is unambiguous in a diff because nothing else there is green. */
+       highlighting. */
     {
       scope: ['markup.heading', 'entity.name.section'],
-      settings: { foreground: purple, fontStyle: 'bold' },
+      settings: { foreground: keyword, fontStyle: 'bold' },
     },
     { scope: 'markup.bold', settings: { fontStyle: 'bold' } },
     { scope: 'markup.italic', settings: { fontStyle: 'italic' } },
-    { scope: 'markup.inserted', settings: { foreground: green } },
-    { scope: 'markup.deleted', settings: { foreground: red } },
-    { scope: 'markup.changed', settings: { foreground: orange } },
+    {
+      scope: ['markup.underline.link', 'string.other.link'],
+      settings: { foreground: fn },
+    },
+    { scope: 'markup.inserted', settings: { foreground: string } },
+    { scope: 'markup.deleted', settings: { foreground: deleted } },
+    { scope: 'markup.changed', settings: { foreground: constant } },
   ],
 } satisfies ThemeRegistrationRaw;

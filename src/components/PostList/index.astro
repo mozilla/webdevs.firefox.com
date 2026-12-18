@@ -1,0 +1,163 @@
+---
+/**
+ * A list of blog posts and shipped Firefox releases — Figma's "Posts"
+ * component, a stack of "Post Tease" rows. Two variants:
+ *
+ * - `full`, on the blog index (`42:2006`): date, title, summary, and a
+ *   thumbnail when the item has one.
+ * - `compact`, in Latest Posts (`42:1608`): date and title. The design ends
+ *   each row with a topic tag pill ("JSON", "Accessibility"); there are no
+ *   tags yet, so it isn't built.
+ *
+ * A row with no thumbnail leaves the last track empty rather than letting
+ * the title grow into it, so titles wrap at the same measure in every row.
+ *
+ * The title is the row's one link, so its accessible name is the title alone;
+ * a pseudo-element stretches it over the row so the whole row is clickable.
+ *
+ * Width and placement are the caller's.
+ */
+import type { StreamItem } from '~/pages/_stream';
+import { formatDate } from '~/pages/blog/_posts';
+
+interface Props {
+  posts: StreamItem[];
+  variant?: 'full' | 'compact' | undefined;
+  /**
+   * Added to each row title's level, which is otherwise an `h1`, so it sits
+   * under the page's headings. Named for HTML's `headingoffset`, which can
+   * replace it once browsers support it.
+   */
+  headingOffset?: 1 | 2 | undefined;
+  class?: string | undefined;
+}
+
+const {
+  posts,
+  variant = 'full',
+  headingOffset = 1,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Heading = `h${1 + headingOffset}` as 'h2' | 'h3';
+---
+
+<ul class:list={['posts', className]} role="list" {...rest}>
+  {posts.map((post) => (
+    <li class="post">
+      <time class="date" datetime={post.date.toString()}>
+        {formatDate(post.date)}
+      </time>
+      <div class="titles">
+        <Heading class="title">
+          <a href={post.href}>{post.title}</a>
+        </Heading>
+        {variant === 'full' && post.summary && (
+          <p class="summary prose-inline" set:html={post.summary.html} />
+        )}
+      </div>
+      {variant === 'full' && post.thumbnail && (
+        <img
+          class="thumbnail"
+          src={post.thumbnail.src}
+          alt=""
+          width={post.thumbnail.width}
+          height={post.thumbnail.height}
+          loading="lazy"
+          decoding="async"
+        />
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  /* The design draws the closing rule in the spot color and the ones between
+     rows in the border color, as the release index does. */
+  .posts {
+    border-block-end: 0.0625rem solid var(--color-background-spot);
+  }
+
+  /*
+   * One column on a phone with the thumbnail shrunk beside the titles, and
+   * the design's three 221 / fill / 221 tracks once they fit.
+   */
+  .post {
+    display: grid;
+    grid-template-areas:
+      'date date'
+      'titles end';
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-12) var(--space-16);
+    padding-block: var(--space-20);
+    border-block-start: 0.0625rem solid var(--color-border);
+    position: relative;
+
+    @media (width >= 60rem) {
+      grid-template-areas: 'date titles end';
+      grid-template-columns: 13.8125rem minmax(0, 1fr) 13.8125rem;
+      gap: var(--space-16);
+    }
+
+    &:hover .title {
+      color: var(--color-purple);
+    }
+  }
+
+  .date {
+    grid-area: date;
+    font-size: var(--text-body-xs);
+    line-height: var(--leading-body);
+    text-box: trim-both cap alphabetic;
+  }
+
+  .titles {
+    grid-area: titles;
+    display: grid;
+    gap: var(--space-16);
+  }
+
+  .title {
+    color: var(--color-heading);
+    font-family: var(--font-mozilla-headline);
+    font-size: var(--text-title-xs);
+    font-weight: 600;
+    line-height: var(--leading-title-xs);
+    /* The design wraps titles at the measure; the reset's `balance` for
+       headings broke them visibly short of it. */
+    text-wrap: pretty;
+    text-box: trim-both cap alphabetic;
+    transition: color 120ms ease;
+
+    & a {
+      text-decoration: none;
+
+      /* The whole row is the link's hit area. */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+    }
+  }
+
+  .summary {
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-body);
+    text-box: trim-both cap alphabetic;
+  }
+
+  .thumbnail {
+    grid-area: end;
+    inline-size: 6.5rem;
+    aspect-ratio: 221 / 109;
+    border-radius: 0.375rem;
+    object-fit: cover;
+
+    @media (width >= 60rem) {
+      inline-size: 100%;
+    }
+  }
+</style>

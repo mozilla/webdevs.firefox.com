@@ -4,6 +4,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 
 import ArticleLayout from '~/layouts/ArticleLayout.astro';
 import ArticleHero from '~/components/ArticleHero';
+import { heroImageOf } from '~/components/ArticleHero/hero-image';
 import { releaseNote } from '../_release-note';
 
 /**
@@ -45,12 +46,12 @@ const formattedDate = releaseDate.toLocaleString('en-US', {
   Release notes always contain code, so preloading is worth it.
 */}
 <ArticleLayout title={title} sections={sections} preloadCodeFont>
-  <ArticleHero slot="hero" tag={channel}>
+  <ArticleHero slot="hero" tag={channel} {...heroImageOf(entry.data)}>
     {title}
-    <Fragment slot="byline">
+    <p slot="byline">
       {hasShipped ? 'Released' : 'Ships'}{' '}
       <time datetime={releaseDate.toString()}>{formattedDate}</time>
-    </Fragment>
+    </p>
   </ArticleHero>
 
   <Content />

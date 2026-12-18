@@ -4,8 +4,8 @@ import * as prettier from 'prettier';
  * The print widths, in characters, that each code block is formatted to.
  *
  * The first is the base — what a reader sees when nothing wider fits — and the
- * container queries in `prose.css` pick the widest one the block's text area
- * can hold.
+ * container queries in `code-block.css` pick the widest one the block's text
+ * area can hold.
  *
  * Derived from the article measure and Inconsolata's 0.5em advance: the prose
  * column is capped at 43.5rem, and a block at the top level of the prose hangs
@@ -20,7 +20,7 @@ import * as prettier from 'prettier';
  * that has to be exact: 87 characters is 43.5rem to the pixel, so the widest
  * variant appears precisely when the block is at full measure.
  *
- * Keep this list and the `@container` blocks in `prose.css` in step.
+ * Keep this list and the `@container` blocks in `code-block.css` in step.
  */
 export const TIERS = [40, 48, 56, 64, 72, 80, 87];
 

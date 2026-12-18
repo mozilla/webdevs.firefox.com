@@ -1,0 +1,25 @@
+# A starting point for a new blog author.
+#
+# Copy this file to `<id>.yaml` in this folder, where `<id>` is what a post's
+# `author` frontmatter will name: lowercase words joined by hyphens, usually
+# the person's name, such as `jake-archibald.yaml` for `author: jake-archibald`.
+# Files starting with `_` aren't loaded, so this one never becomes an author.
+
+# Shown under a post's headline and in the author block at its end.
+name: Firstname Lastname
+
+# One short paragraph of plain text, shown in the author block. Markdown isn't
+# rendered. Around 30 words fits the design's three lines.
+bio: What you work on, and what you write about.
+
+# Optional. Links shown under the bio, in this order: the link text, then the
+# URL. Add as many as you like, such as a website and social profiles, or
+# delete the whole block if there are none.
+links:
+  Website: https://example.com/
+  Mastodon: https://mastodon.social/@example
+
+# A square photo in `avatars/`, with its path relative to this file. It's
+# shown as an 80px circle, so provide an image that's 160px square, cropped so the
+# face is centered.
+avatar: ./avatars/firstname-lastname.avif

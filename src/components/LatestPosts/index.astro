@@ -1,0 +1,79 @@
+---
+/**
+ * The newest posts, with a link to the rest — Figma `42:1605` at the foot of
+ * a blog post (5 rows), and the same block on Home (`42:1805`, 10 rows).
+ *
+ * The caller picks the rows, so a specimen can pass fixed ones. A blog post
+ * passes the newest 5 of the stream — posts and shipped releases — including
+ * itself if it's among them, so the block is the same on every post.
+ */
+import type { StreamItem } from '~/pages/_stream';
+import PostList from '~/components/PostList/index.astro';
+
+interface Props {
+  posts: StreamItem[];
+}
+
+const { posts } = Astro.props;
+---
+
+<section class="latest">
+  <h2>Latest Posts</h2>
+  <PostList class="list" posts={posts} variant="compact" headingOffset={2} />
+  <a class="all" href="/blog/">
+    View all posts
+  </a>
+</section>
+
+<style>
+  .latest {
+    display: grid;
+    justify-items: center;
+    inline-size: 100%;
+    max-inline-size: 73.0625rem;
+    margin-inline: auto;
+  }
+
+  h2 {
+    color: var(--color-heading);
+    font-family: var(--font-mozilla-headline);
+    font-size: var(--text-title-sm);
+    font-weight: 600;
+    line-height: var(--leading-title-sm);
+    text-align: center;
+    text-box: trim-both cap alphabetic;
+  }
+
+  .list {
+    inline-size: 100%;
+    /* The design's 60, positional. */
+    margin-block-start: 3.75rem;
+  }
+
+  /* The design's outlined "Release Pill". */
+  .all {
+    margin-block-start: var(--space-30);
+    padding: var(--space-12) var(--space-16);
+    border: 0.0625rem solid var(--color-purple);
+    border-radius: var(--space-24);
+    color: var(--color-heading);
+    font-size: var(--text-label-xs-caps);
+    font-weight: 500;
+    line-height: var(--leading-label-xs-caps);
+    /* 0.24 in the design, not label-xs-caps' 2. */
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    text-transform: uppercase;
+    text-box: trim-both cap alphabetic;
+    transition: background-color 150ms ease;
+
+    /* Not in the design, which draws the pill only at rest. */
+    &:hover {
+      background-color: var(--color-background-spot);
+    }
+
+    &:focus-visible {
+      border-radius: var(--space-24);
+    }
+  }
+</style>

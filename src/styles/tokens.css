@@ -36,20 +36,24 @@
   --color-border: light-dark(#e4d7fc, #3a0f6e);
   --color-purple: light-dark(#7543e3, #ad8df0);
   --color-link-purple: light-dark(#6132bc, #ad8df0);
-  --color-midnight-purple: light-dark(#210340, #3a0f6e);
 
-  /* Syntax highlighting */
+  /* Syntax highlighting. Not from Figma: the design's sample is CSS-only and
+     specifies five hues, which left most token kinds plain and gave numbers
+     and function names an error-state red. This palette is built on the
+     site's own purples, with roles following VS Code's defaults, and every
+     value clears 4.5:1 on --color-background-spot in its scheme. See
+     lib/markdown/code-theme.ts for which scopes take which role. */
   --color-code-text: light-dark(#15141a, #fff);
-  --color-code-yellow: light-dark(#7f5a00, #ffd85f);
-  --color-code-orange: light-dark(#ae4a01, #ff9159);
-  --color-code-red: light-dark(#c02e2b, #fb4640);
-  --color-code-purple: light-dark(#5c3ab0, #9f87f8);
-  --color-code-green: light-dark(#1f6807, #4ccb27);
-  --color-code-blue: color-mix(
-    in oklch,
-    var(--color-code-purple) 75%,
-    var(--color-code-green) 25%
-  );
+  --color-code-punctuation: light-dark(#5a5272, #c9bbec);
+  --color-code-comment: light-dark(#00734f, #5ee6ad);
+  --color-code-keyword: light-dark(#b0136a, #ff85bd);
+  --color-code-function: light-dark(#0b58b0, #85bbff);
+  --color-code-string: light-dark(#2c6a10, #a7e27c);
+  --color-code-constant: light-dark(#a04600, #ffaf6b);
+  --color-code-type: light-dark(#795500, #ffd866);
+  --color-code-property: light-dark(#006a7b, #70dcf0);
+  --color-code-variable: light-dark(#6a3dcc, #c4a8ff);
+  --color-code-deleted: light-dark(#b3123a, #ff8a9e);
 
   /* Spacing scale */
   --space-0: 0;

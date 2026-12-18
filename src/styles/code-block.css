@@ -1,0 +1,181 @@
+/**
+ * Code blocks: the `.code-block` wrapper the code-widths plugin puts around
+ * every fenced block, and everything inside it.
+ *
+ * Outside `prose.css`'s scopes, because the code is outside them: each block's
+ * `pre` is `prose-end` (lib/markdown/code-prose-end.ts), so no prose rule
+ * reaches it. The wrapper itself is still prose, which is why `prose.css`
+ * keeps what places the block among its siblings — its margins, its corner
+ * radius against the panel, and the pull-out at the top level. This file is
+ * the block's own appearance.
+ *
+ * Imported by `prose.css`, so a page gets it wherever it gets prose.
+ * lib/markdown/AGENTS.md covers why the fonts are declared where they are and
+ * why the container queries are in `ch`.
+ */
+.code-block {
+  /* Inline padding from the token the panel's own side padding uses, which
+     is what prose.css's pull-out for a top-level block cancels. */
+  padding: var(--space-16) var(--panel-inset);
+  background-color: var(--color-background-spot);
+  color: var(--color-code-text);
+  /* Stated here so ch units work in container queries */
+  font-family: var(--font-inconsolata);
+  font-size: var(--text-body-main);
+  line-height: 1.65;
+
+  /* For 'responsive code' container queries */
+  container: code / inline-size;
+
+  /*
+   * The title of a ```css title="CSS" block. Its rule runs the full width of
+   * the block, so the caption pulls out through the block's inline padding
+   * and puts it back as its own. It does the same through the top padding,
+   * so the space around the title is the caption's alone — the negative
+   * margin has to match the block's `padding-block-start` above.
+   *
+   * The rule is the page's own color, so it reads as a cut through the
+   * panel rather than a line drawn on it.
+   */
+  & > figcaption {
+    margin-inline: calc(-1 * var(--panel-inset));
+    margin-block: calc(-1 * var(--space-16)) var(--space-16);
+    padding-inline: var(--panel-inset);
+    padding-block: var(--space-20);
+    border-block-end: 0.0625rem solid var(--color-background-main);
+    color: var(--color-heading);
+    font-family: var(--font-mozilla-headline);
+    font-size: var(--text-title-xxs);
+    font-weight: 600;
+    line-height: var(--leading-title-xxs);
+    text-box: trim-both cap alphabetic;
+    /* A file path has nowhere to break otherwise. */
+    overflow-wrap: break-word;
+  }
+
+  /* Shiki writes the theme's own background onto the pre; the theme sets
+     it transparent so this block's background shows through. */
+  & pre {
+    margin: 0;
+  }
+
+  /* Load-bearing. Ensure custom font is used. */
+  & :is(pre, code) {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  /*
+   * Per-line indent wrapping (lib/markdown/code-widths/indent-wrap.ts).
+   *
+   * Each line is two cells: its leading indentation, then the rest. A line
+   * Prettier could not fit into the tier — it never breaks inside a comment
+   * and cannot break a long identifier — wraps within the second column, so
+   * the continuation lines up under the start of the line's content instead
+   * of back at the gutter.
+   *
+   * When changing how this works, be careful that you don't break copying.
+   * Each browser handles it slightly differently and this combination
+   * works reliably.
+   */
+  & .line {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    /* A blank line has no content - this ensures it doesn't collapse */
+    min-height: 1lh;
+  }
+
+  & .indent {
+    white-space: pre;
+    /* Grid cells copy as separate lines, which would split every indented
+       line in two. The indent that actually gets copied is the mirror of
+       this one inside `.content`, so this cell is left out of selection. */
+    user-select: none;
+  }
+
+  & .content {
+    white-space: pre-wrap;
+    /* A long unbroken token — a URL, a hash — breaks rather than
+       overflowing the column. */
+    overflow-wrap: break-word;
+  }
+
+  & .copy-indent {
+    /* Takes no visible space, so the grid above is unaffected, but stays in
+       the clipboard, so a copied line keeps its indentation and arrives as
+       one line. `font-size: 0` does that in both engines, unlike
+       `width: 0; overflow: hidden`, which Chrome drops from the copy. */
+    font-size: 0;
+    white-space: pre;
+    user-select: text;
+  }
+}
+
+/*
+ * Container queries to display the right code variant based on the block's width.
+ */
+.code-block > .code-variant {
+  display: none;
+}
+.code-block > .tier-40 {
+  display: block;
+}
+
+@container code (width >= 48ch) {
+  .code-block > .code-variant {
+    display: none;
+  }
+  .code-block > .tier-48 {
+    display: block;
+  }
+}
+@container code (width >= 56ch) {
+  .code-block > .code-variant {
+    display: none;
+  }
+  .code-block > .tier-56 {
+    display: block;
+  }
+}
+@container code (width >= 64ch) {
+  .code-block > .code-variant {
+    display: none;
+  }
+  .code-block > .tier-64 {
+    display: block;
+  }
+}
+@container code (width >= 72ch) {
+  .code-block > .code-variant {
+    display: none;
+  }
+  .code-block > .tier-72 {
+    display: block;
+  }
+}
+@container code (width >= 80ch) {
+  .code-block > .code-variant {
+    display: none;
+  }
+  .code-block > .tier-80 {
+    display: block;
+  }
+}
+@container code (width >= 87ch) {
+  .code-block > .code-variant {
+    display: none;
+  }
+  .code-block > .tier-87 {
+    display: block;
+  }
+}
+
+@media print {
+  /* Paper is wide, and has no container to query. */
+  .code-block > .code-variant {
+    display: none;
+  }
+  .code-block > .code-variant:last-child {
+    display: block;
+  }
+}

@@ -16,7 +16,9 @@ import tsx from 'shiki/langs/tsx.mjs';
 import { bcdData } from './lib/bcd.ts';
 import { writeCssModuleTypes } from './lib/css-module-types.ts';
 import { codeTheme } from './lib/markdown/code-theme.ts';
+import { cssGrammarPatch } from './lib/markdown/css-grammar-patch.ts';
 import { codeWidths } from './lib/markdown/code-widths/plugin.ts';
+import { transformerCodeProseEnd } from './lib/markdown/code-prose-end.ts';
 import { transformerIndentWrap } from './lib/markdown/code-widths/indent-wrap.ts';
 import { definitionGroups } from './lib/markdown/definition-groups.ts';
 import { looseBlocks } from './lib/markdown/loose-blocks.ts';
@@ -45,7 +47,7 @@ export default defineConfig({
   },
   markdown: {
     shikiConfig: {
-      /* Syntax colors from the design's Code * variables */
+      /* Syntax colors, resolved through light-dark() in tokens.css */
       theme: codeTheme,
       /*
        * Loaded up front because the MDX grammar highlights through other
@@ -62,10 +64,24 @@ export default defineConfig({
        * `tsx` is the one MDX itself needs. The rest are the languages the
        * specimens nest inside their MDX samples; a block in another language
        * nested the same way would still render plain, and belongs here.
+       *
+       * `cssGrammarPatch` scopes the modern CSS the stock grammar doesn't
+       * know — see its doc comment.
        */
-      langs: [...tsx, ...javascript, ...css, ...html, ...shellscript],
-      /* Responsive code block widths */
-      transformers: [transformerIndentWrap()],
+      langs: [
+        ...tsx,
+        ...javascript,
+        ...css,
+        ...html,
+        ...shellscript,
+        ...cssGrammarPatch,
+      ],
+      transformers: [
+        /* Responsive code block widths */
+        transformerIndentWrap(),
+        /* Keeps the prose rules out of the code */
+        transformerCodeProseEnd(),
+      ],
     },
     processor: satteri({
       features: { definitionList: true },

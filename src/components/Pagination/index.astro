@@ -1,0 +1,99 @@
+---
+/**
+ * The back and forward arrows either side of an index's position — Figma
+ * `42:1297`, shared by the release notes index and the blog. The middle is
+ * the caller's: a year picker for one, "1 / 2" for the other.
+ *
+ * An arrow with nowhere to go is still drawn, dimmed, but is not a link.
+ */
+import BackIcon from './assets/back-24.svg';
+import ForwardIcon from './assets/forward-24.svg';
+
+interface Step {
+  href: string;
+  /** The link's accessible name, e.g. "Older: 2025". */
+  label: string;
+}
+
+interface Props {
+  /** For the caller's placement, such as the margin above. */
+  class?: string | undefined;
+  /** The nav's accessible name. */
+  label: string;
+  back?: Step | undefined;
+  forward?: Step | undefined;
+}
+
+/* The rest carries the caller's scope attribute, so a `class` set from a
+   scoped style block still matches. */
+const { class: className, label, back, forward, ...rest } = Astro.props;
+---
+
+<nav class:list={['pagination', className]} aria-label={label} {...rest}>
+  {back ? (
+    <a class="step" href={back.href} aria-label={back.label}>
+      <BackIcon width={24} height={24} aria-hidden="true" />
+    </a>
+  ) : (
+    <span class="step" aria-hidden="true">
+      <BackIcon width={24} height={24} />
+    </span>
+  )}
+
+  <div class="middle">
+    <slot />
+  </div>
+
+  {forward ? (
+    <a class="step" href={forward.href} aria-label={forward.label}>
+      <ForwardIcon width={24} height={24} aria-hidden="true" />
+    </a>
+  ) : (
+    <span class="step" aria-hidden="true">
+      <ForwardIcon width={24} height={24} />
+    </span>
+  )}
+</nav>
+
+<style>
+  .pagination {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+  }
+
+  .middle {
+    display: grid;
+    justify-self: center;
+  }
+
+  .step {
+    --step-fill: var(--color-purple);
+
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 0.25rem;
+    background-color: var(--step-fill);
+    color: var(--color-background-main);
+    transition: background-color 150ms ease;
+
+    /* Derived, as the design draws the arrows only at rest: darker in light
+       mode, lighter in dark, as the buttons do. */
+    &:is(a):hover {
+      --step-fill: light-dark(
+        color-mix(in oklab, var(--color-purple), #000 25%),
+        color-mix(in oklab, var(--color-purple), #fff 16%)
+      );
+    }
+
+    /* The end of the range: drawn, but not a link. */
+    &:not(a) {
+      --step-fill: var(--color-border);
+
+      color: var(--color-text);
+      opacity: 0.5;
+    }
+  }
+</style>

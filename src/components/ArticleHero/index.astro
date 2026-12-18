@@ -1,19 +1,25 @@
 ---
 /**
- * The hero's contents for an editorial article — Figma node `42:1663`: a
- * pill-shaped tag, the headline, and an optional byline beneath it.
+ * The hero's contents for an editorial article — Figma node `42:1663`, and
+ * `42:1583` for a blog post with art: a pill-shaped tag, the headline, an
+ * optional byline beneath it, and optional art below that.
  *
- * Separate from `ArticleLayout` because these three are slotted into it, and
+ * Separate from `ArticleLayout` because these are slotted into it, and
  * Astro's scoped styles do not reach a parent's slotted markup — the styles
  * have to travel with the elements they describe. The layout owns the hero's
  * grid and dark `color-scheme`; this owns the type.
+ *
+ * The byline slot takes one element per line — a release note's "Released
+ * <date>" is one `p`, a blog post's date and author are two.
  */
-interface Props {
+import type { HeroImageProps } from './hero-image';
+
+type Props = HeroImageProps & {
   /** The pill above the headline, e.g. "Release". */
   tag?: string | undefined;
-}
+};
 
-const { tag } = Astro.props;
+const { tag, image, imageAlt } = Astro.props;
 ---
 
 {tag && <p class="tag">{tag}</p>}
@@ -21,9 +27,20 @@ const { tag } = Astro.props;
   <slot />
 </h1>
 {Astro.slots.has('byline') && (
-  <p class="byline">
+  <div class="byline">
     <slot name="byline" />
-  </p>
+  </div>
+)}
+{image && (
+  <img
+    class="art"
+    src={image.src}
+    alt={imageAlt}
+    width={image.width}
+    height={image.height}
+    fetchpriority="high"
+    decoding="async"
+  />
 )}
 
 <style>
@@ -53,12 +70,29 @@ const { tag } = Astro.props;
   }
 
   .byline {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-8);
     /* Doubles with the hero's grid gap above to make the design's 60. */
     margin-block-start: var(--space-30);
     font-size: var(--text-label-xs-caps);
     font-weight: 500;
     letter-spacing: var(--tracking-label-xs-caps);
     text-transform: uppercase;
-    text-box: trim-both cap alphabetic;
+
+    /* The lines are the caller's markup, which this scope doesn't reach. */
+    & > :global(*) {
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /* 60 below the titles in the design, as the byline's is. */
+  .art {
+    inline-size: 100%;
+    max-inline-size: 43.5rem;
+    aspect-ratio: 696 / 344;
+    margin-block-start: var(--space-30);
+    border-radius: 1.25rem;
+    object-fit: cover;
   }
 </style>

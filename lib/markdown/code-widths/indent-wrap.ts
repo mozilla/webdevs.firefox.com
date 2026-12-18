@@ -24,7 +24,7 @@ const span = (className: string, children: ElementContent[]): Element => ({
  * Prettier reflows what it can, but it never touches the inside of a comment
  * and cannot break a long identifier or URL, so a line can still outrun the
  * tier it was formatted for. With the two parts in separate grid columns
- * (`auto 1fr`, set in `prose.css`) the overflow wraps within the second
+ * (`auto 1fr`, set in `code-block.css`) the overflow wraps within the second
  * column and reads as a continuation of the line rather than starting back at
  * the gutter.
  *
@@ -53,7 +53,7 @@ export function transformerIndentWrap(): ShikiTransformer {
         /* The grid lays the indent and the content out as separate cells, and
            separate cells copy as separate lines. To keep a copied line
            intact, the indent is mirrored into the content as a zero-width,
-           select-only prefix — see `.copy-indent` in `prose.css` — and the
+           select-only prefix — see `.copy-indent` in `code-block.css` — and the
            visible `.indent` cell is excluded from selection. */
         line.children = [
           span('indent', indent.children),

@@ -106,6 +106,26 @@ body {
 }
 
 /*
+ * The purple `// ` label the design puts over a section: the author block,
+ * the table of contents, the index counts. Weight, family and leading vary
+ * between them in the design, so those stay with each component.
+ *
+ * The slashes are decorative, and generated content is read aloud unless it
+ * has alternative text, so theirs is empty. prose.css's `// 01` above each
+ * section heading is drawn the same way but isn't this class, since it's
+ * part of the heading's own block, rule and all.
+ */
+.slash-label {
+  color: var(--color-purple);
+  font-size: var(--text-label-xs-caps);
+  text-box: trim-both cap alphabetic;
+
+  &::before {
+    content: '// ' / '';
+  }
+}
+
+/*
  * Read by assistive technology, invisible on screen. The box is 1px rather
  * than 0, because some screen readers skip zero-size content. It's in px
  * because it's invisible, so it has nothing to scale with the font size.

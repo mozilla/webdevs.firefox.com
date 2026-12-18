@@ -33,8 +33,8 @@ type Child = NonNullable<Custom['children']>[number];
  * continuation, which for code is actively misleading.
  *
  * So each block is run through Prettier at each width in `TIERS`, every
- * distinct result is emitted, and the container queries in `prose.css` show
- * the widest one that fits.
+ * distinct result is emitted, and the container queries in `code-block.css`
+ * show the widest one that fits.
  *
  * This runs at mdast, before Astro's Shiki step — a hast plugin matching any
  * `pre` in the tree — so each variant is highlighted with the project's

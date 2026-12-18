@@ -1,0 +1,38 @@
+---
+import ArticleLayout from '~/layouts/ArticleLayout.astro';
+import ArticleHero from '~/components/ArticleHero';
+import AuthorCard from '~/components/AuthorCard/index.astro';
+import LatestPosts from '~/components/LatestPosts/index.astro';
+import { testPagePaths } from '~/pages/_test/_test-pages';
+import { author, heroImage, posts } from '~/pages/_test/blog/fixture';
+
+/**
+ * Blog post specimen, at `/test/blog-post/` — what a post adds to the
+ * article shell: the two-line byline, the hero art, the author block and
+ * Latest Posts. From fixed data, so it holds still as posts are added.
+ *
+ * The prose is one paragraph, since the prose specimens cover the rest.
+ */
+export const getStaticPaths = testPagePaths;
+---
+
+<ArticleLayout title="Blog post specimen">
+  <ArticleHero slot="hero" {...heroImage}>
+    The present and potential future of progressive image rendering
+    <Fragment slot="byline">
+      <p>
+        <time datetime="2025-10-15">15 October 2025</time>
+      </p>
+      <p>{author.name}</p>
+    </Fragment>
+  </ArticleHero>
+
+  <p>
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vulputate
+    libero et velit interdum, ac aliquet odio mattis. Class aptent taciti
+    sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos.
+  </p>
+
+  <AuthorCard slot="article-end" author={author} />
+  <LatestPosts slot="panel-end" posts={posts.slice(0, 5)} />
+</ArticleLayout>

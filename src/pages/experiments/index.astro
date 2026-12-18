@@ -3,6 +3,7 @@ import { getEntry, render } from 'astro:content';
 
 import ArticleLayout from '~/layouts/ArticleLayout.astro';
 import ArticleHero from '~/components/ArticleHero';
+import { heroImageOf } from '~/components/ArticleHero/hero-image';
 
 /**
  * Firefox's experimental features, imported from MDN by
@@ -28,7 +29,9 @@ const sections = headings.filter(({ depth }) => depth === 2);
   sections={sections}
   preloadCodeFont
 >
-  <ArticleHero slot="hero">{title}</ArticleHero>
+  <ArticleHero slot="hero" {...heroImageOf(entry.data)}>
+    {title}
+  </ArticleHero>
 
   <Content />
 </ArticleLayout>

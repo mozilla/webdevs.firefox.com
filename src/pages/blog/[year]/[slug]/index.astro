@@ -1,0 +1,60 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getEntry, render } from 'astro:content';
+
+import ArticleLayout from '~/layouts/ArticleLayout.astro';
+import ArticleHero from '~/components/ArticleHero';
+import { heroImageOf } from '~/components/ArticleHero/hero-image';
+import AuthorCard from '~/components/AuthorCard/index.astro';
+import LatestPosts from '~/components/LatestPosts/index.astro';
+import { allEntries, allPosts, formatDate, type Post } from '../../_posts';
+
+/** One page per post, at `/blog/[year]/[slug]/`. */
+export const getStaticPaths = (async () => {
+  const posts = await allPosts();
+  return posts.map((post) => ({
+    params: { year: String(post.year), slug: post.slug },
+    props: { post },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { entry, title, summary, date } = post;
+
+const author = await getEntry(entry.data.author);
+
+const { Content, headings } = await render(entry);
+
+/** The newest 5, including this one if it's among them. */
+const entries = await allEntries();
+const latest = entries.slice(0, 5);
+
+/** The h2s are the page's sections, and the numbering matches prose.css. */
+const sections = headings.filter(({ depth }) => depth === 2);
+---
+
+<ArticleLayout
+  title={title}
+  description={summary.text}
+  sections={sections}
+  preloadCodeFont
+>
+  <ArticleHero slot="hero" {...heroImageOf(entry.data)}>
+    {title}
+    <Fragment slot="byline">
+      <p>
+        <time datetime={date.toString()}>{formatDate(date)}</time>
+      </p>
+      <p>{author.data.name}</p>
+    </Fragment>
+  </ArticleHero>
+
+  <Content />
+
+  <AuthorCard slot="article-end" author={author.data} />
+  <LatestPosts slot="panel-end" posts={latest} />
+</ArticleLayout>

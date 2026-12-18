@@ -46,7 +46,7 @@ const sections = headings.filter(({ depth }) => depth === 2);
 <ArticleLayout {title} {sections}>
   <ArticleHero slot="hero" tag="Test">
     {title}
-    <Fragment slot="byline">Specimen page</Fragment>
+    <p slot="byline">Specimen page</p>
   </ArticleHero>
 
   <Content />

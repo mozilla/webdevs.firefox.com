@@ -30,7 +30,7 @@ type Child = HastParentContent['children'][number];
  * share, then the next term starts the next group. Both visitors are needed
  * because a list written as markdown arrives as an `element` while one written
  * as JSX arrives as an `mdxJsxFlowElement` — see the note about JSX bypassing
- * the parser in `CLAUDE.md`.
+ * the parser in `lib/markdown/AGENTS.md`.
  */
 export const definitionGroups = defineHastPlugin({
   name: 'definition-groups',

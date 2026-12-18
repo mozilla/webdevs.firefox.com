@@ -16,8 +16,7 @@ import type { ReleaseIndex } from '~/pages/release-notes/_release-index';
 import nightlyLogo from '~/assets/logos/firefox-nightly.svg';
 import betaLogo from '~/assets/logos/firefox-beta.svg';
 import releaseLogo from '~/assets/logos/firefox.svg';
-import BackIcon from './assets/back-24.svg';
-import ForwardIcon from './assets/forward-24.svg';
+import Pagination from '~/components/Pagination/index.astro';
 
 interface Props {
   /** The year whose releases are listed. */
@@ -85,10 +84,7 @@ const formatDate = (date: Temporal.PlainDate): string =>
   )}
 
   <section class="by-year">
-    <p class="year-label">
-      <span aria-hidden="true">// </span>
-      {year}
-    </p>
+    <p class="year-label slash-label">{year}</p>
 
     <ul class="releases" role="list">
       {releases.map((note) => (
@@ -103,17 +99,16 @@ const formatDate = (date: Temporal.PlainDate): string =>
       ))}
     </ul>
 
-    <nav class="pagination" aria-label="Years">
-      {older ? (
-        <a class="step" href={yearHref(older)} aria-label={`Older: ${older}`}>
-          <BackIcon width={24} height={24} aria-hidden="true" />
-        </a>
-      ) : (
-        <span class="step" aria-hidden="true">
-          <BackIcon width={24} height={24} />
-        </span>
-      )}
-
+    <Pagination
+      class="year-pagination"
+      label="Years"
+      back={
+        older ? { href: yearHref(older), label: `Older: ${older}` } : undefined
+      }
+      forward={
+        newer ? { href: yearHref(newer), label: `Newer: ${newer}` } : undefined
+      }
+    >
       <div class="pagination-years">
         <button
           class="year-button"
@@ -140,17 +135,7 @@ const formatDate = (date: Temporal.PlainDate): string =>
           </ul>
         </div>
       </div>
-
-      {newer ? (
-        <a class="step" href={yearHref(newer)} aria-label={`Newer: ${newer}`}>
-          <ForwardIcon width={24} height={24} aria-hidden="true" />
-        </a>
-      ) : (
-        <span class="step" aria-hidden="true">
-          <ForwardIcon width={24} height={24} />
-        </span>
-      )}
-    </nav>
+    </Pagination>
   </section>
 </div>
 
@@ -493,10 +478,7 @@ const formatDate = (date: Temporal.PlainDate): string =>
   .year-label {
     /* 60 below the heading, positional. */
     margin-block-start: 3.75rem;
-    color: var(--color-purple);
-    font-size: var(--text-label-xs-caps);
     font-weight: 500;
-    text-box: trim-both cap alphabetic;
   }
 
   /* The design draws the closing rule in the spot color and the ones between
@@ -544,46 +526,12 @@ const formatDate = (date: Temporal.PlainDate): string =>
   /*
    * Pagination
    */
-  .pagination {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
+  .year-pagination {
     margin-block-start: var(--space-30);
-  }
-
-  .step {
-    --step-fill: var(--color-purple);
-
-    display: grid;
-    place-items: center;
-    inline-size: 2rem;
-    block-size: 2rem;
-    border-radius: 0.25rem;
-    background-color: var(--step-fill);
-    color: var(--color-background-main);
-    transition: background-color 150ms ease;
-
-    /* Derived, as the design draws the arrows only at rest: darker in light
-       mode, lighter in dark, as the buttons do. */
-    &:is(a):hover {
-      --step-fill: light-dark(
-        color-mix(in oklab, var(--color-purple), #000 25%),
-        color-mix(in oklab, var(--color-purple), #fff 16%)
-      );
-    }
-
-    /* The end of the range: drawn, but not a link. */
-    &:not(a) {
-      --step-fill: var(--color-border);
-
-      color: var(--color-text);
-      opacity: 0.5;
-    }
   }
 
   .pagination-years {
     display: grid;
-    justify-self: center;
   }
 
   .year-button {

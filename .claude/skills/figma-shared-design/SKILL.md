@@ -43,4 +43,4 @@ A wrong value that looks measured is worse than an unanswered question: it reads
 
 ## Color tokens
 
-Get dark values from the dark Home panel (node `42:3623`) via `get_variable_defs`. Never invent them. See "Design tokens" in `AGENTS.md` for how those values are then written — every color token uses `light-dark()`, and there is no parallel palette of fixed colors.
+Get dark values from the dark Home panel (node `42:3623`) via `get_variable_defs`. Never invent them. See "Design tokens" in the `site-css` skill for how those values are then written — every color token uses `light-dark()`, and there is no parallel palette of fixed colors.

@@ -1,0 +1,32 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import SiteLayout from '~/layouts/SiteLayout.astro';
+import BlogIndex from '~/components/BlogIndex/index.astro';
+import { allPosts, paginate, type IndexPage } from '../../_posts';
+
+/**
+ * Pages 2 and up of the blog index, at `/blog/page/[n]/`. Page 1 is only
+ * `/blog/`, so it has one URL.
+ */
+export const getStaticPaths = (async () => {
+  const pages = paginate(await allPosts());
+  return pages.slice(1).map((page) => ({
+    params: { n: String(page.page) },
+    props: { page },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: IndexPage;
+}
+
+const { page } = Astro.props;
+---
+
+<SiteLayout
+  title={`Firefox for Web Developers blog, page ${page.page}`}
+  description="Articles for web developers from the Firefox team."
+>
+  <BlogIndex page={page} />
+</SiteLayout>

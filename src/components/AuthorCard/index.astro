@@ -1,0 +1,122 @@
+---
+/**
+ * The author block at the foot of a blog post — Figma `42:1597` (dark
+ * `42:3478`): a rule, `// Author`, the name, a short bio, the author's links,
+ * and a round avatar beside them.
+ *
+ * The label is the section's heading, so the section reads as "Author" and
+ * the name is the content under it.
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  author: CollectionEntry<'authors'>['data'];
+}
+
+const { author } = Astro.props;
+const { name, bio, links = {}, avatar } = author;
+const linkEntries = Object.entries(links);
+---
+
+<section class="author">
+  <h2 class="label slash-label">Author</h2>
+  <p class="name">{name}</p>
+  <p class="bio">{bio}</p>
+  {linkEntries.length > 0 && (
+    <ul class="links prose-inline" role="list">
+      {linkEntries.map(([text, href]) => (
+        <li>
+          <a class="link" href={href}>
+            {text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+  <img
+    class="avatar"
+    src={avatar.src}
+    alt=""
+    width={80}
+    height={80}
+    loading="lazy"
+    decoding="async"
+  />
+</section>
+
+<style>
+  .author {
+    display: grid;
+    grid-template-areas:
+      'label label'
+      'name avatar'
+      'bio avatar'
+      'links avatar';
+    /* 576 of text, leaving 40 and the 80 avatar of the 696. */
+    grid-template-columns: minmax(0, 1fr) 5rem;
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: var(--space-40);
+    padding-block-start: var(--space-8);
+    border-block-start: 0.0625rem solid var(--color-purple);
+  }
+
+  .label {
+    grid-area: label;
+    font-family: var(--font-mozilla-headline);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .name {
+    grid-area: name;
+    margin-block-start: var(--space-16);
+    color: var(--color-heading);
+    font-family: var(--font-mozilla-headline);
+    font-size: var(--text-title-xs);
+    font-weight: 600;
+    line-height: var(--leading-title-xs);
+    text-box: trim-both cap alphabetic;
+  }
+
+  .bio {
+    grid-area: bio;
+    margin-block-start: var(--space-16);
+    font-size: var(--text-body-main);
+    line-height: 1.65;
+    text-box: trim-both cap alphabetic;
+  }
+
+  /*
+   * Flex because the row wraps when an author has more links than fit. The
+   * design shows one link, so the gaps are interpretation: rows sit the same
+   * 19 apart as the first sits below the bio.
+   */
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.1875rem var(--space-24);
+    grid-area: links;
+    align-self: start;
+    /* 19 below the bio: positional, measured. */
+    margin-block-start: 1.1875rem;
+  }
+
+  /* The color, underline and external-link marker are prose's, through the
+     list's `.prose-inline`. */
+  .link {
+    /* A block box, so text-box trims it as it did when it was a grid item. */
+    display: block;
+    line-height: 1.65;
+    text-box: trim-both cap alphabetic;
+  }
+
+  /* Level with the name, which the design's 32 from the top puts it at. */
+  .avatar {
+    grid-area: avatar;
+    inline-size: 5rem;
+    block-size: 5rem;
+    margin-block-start: var(--space-16);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+</style>

@@ -1,0 +1,17 @@
+---
+import SiteLayout from '~/layouts/SiteLayout.astro';
+import BlogIndex from '~/components/BlogIndex/index.astro';
+import { allPosts, paginate } from './_posts';
+
+/** The first page of the blog index. Later pages are `page/[n]/`. */
+const [page] = paginate(await allPosts());
+// Unreachable: `paginate` always returns at least one page.
+if (page === undefined) throw new Error('no blog index page');
+---
+
+<SiteLayout
+  title="Firefox for Web Developers blog"
+  description="Articles for web developers from the Firefox team."
+>
+  <BlogIndex page={page} />
+</SiteLayout>

@@ -57,7 +57,7 @@ export interface Target {
  * otherwise go unnoticed.
  *
  * These are px because they are viewport sizes handed to the browser, not
- * CSS the site ships; the `rem` rule in `CLAUDE.md` is about authored CSS.
+ * CSS the site ships; the `rem` rule in the `site-css` skill is about authored CSS.
  */
 export const DEFAULT_WIDTHS = [1440, 960, 600, 375];
 
@@ -110,6 +110,26 @@ export const targets: Target[] = [
     id: 'release-index-oldest',
     route: '/test/release-index/oldest/',
     widths: [1440, 375],
+    schemes: ['light', 'dark'],
+  },
+  // The blog index, from fixed data. Rows reflow at 60rem, and every color
+  // is mode-dependent.
+  {
+    id: 'blog-index',
+    schemes: ['light', 'dark'],
+  },
+  // Its last page, for the paginator's other end. The rows are covered above.
+  {
+    id: 'blog-index-last',
+    route: '/test/blog-index/last/',
+    widths: [1440, 375],
+    schemes: ['light', 'dark'],
+  },
+  // A blog post's additions to the article shell: the hero art, whose border
+  // follows the page's scheme inside the dark-pinned hero, the author block
+  // and Latest Posts.
+  {
+    id: 'blog-post',
     schemes: ['light', 'dark'],
   },
   // The prose specimens under `/test/prose/`, one page per construct so a

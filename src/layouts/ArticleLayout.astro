@@ -18,6 +18,11 @@ interface Props {
   preloadCodeFont?: boolean | undefined;
 }
 
+/*
+ * Two optional slots after the prose: `article-end` sits in the prose column
+ * under the article (a blog post's author), and `panel-end` runs the width
+ * of the card below that (a blog post's latest posts).
+ */
 const { title, description, sections = [], preloadCodeFont } = Astro.props;
 ---
 
@@ -48,7 +53,7 @@ const { title, description, sections = [], preloadCodeFont } = Astro.props;
         */}
         {sections.length > 0 && (
           <nav class="toc" aria-labelledby="toc-heading">
-            <p class="toc-heading" id="toc-heading">
+            <p class="toc-heading slash-label" id="toc-heading">
               Table of Contents
             </p>
             <ol class="toc-list" role="list">
@@ -64,7 +69,19 @@ const { title, description, sections = [], preloadCodeFont } = Astro.props;
         <div class="prose">
           <slot />
         </div>
+
+        {Astro.slots.has('article-end') && (
+          <div class="article-end">
+            <slot name="article-end" />
+          </div>
+        )}
       </div>
+
+      {Astro.slots.has('panel-end') && (
+        <div class="panel-end">
+          <slot name="panel-end" />
+        </div>
+      )}
     </div>
   </article>
 </SiteLayout>
@@ -75,13 +92,27 @@ const { title, description, sections = [], preloadCodeFont } = Astro.props;
     --gradient-end: #210340;
 
     background-color: var(--gradient-end);
+    /*
+     * The design's stops from 50% lie on one straight line to the end color,
+     * so the ramp stopped dead at 100% and the change of slope showed as an
+     * edge. The second half is eased instead, sampled from f(t) = t + t² - t³:
+     * it leaves 50% at the design's rate, so no new edge appears there, and
+     * flattens out by 100%. The cost is a slightly darker band in between: at
+     * worst, around 83%, the color is 15% further toward the end color than
+     * the design's.
+     */
     background-image: radial-gradient(
       97.33rem 54.5625rem ellipse at 50% -16.90625rem,
       #ae49ec 0%,
       #8b38c1 25%,
       #682696 50%,
-      #44156b 75%,
-      #330c56 87.5%,
+      #5e218a 56.25%,
+      #531c7c 62.5%,
+      #47166e 68.75%,
+      #3c1060 75%,
+      #310b54 81.25%,
+      #290749 87.5%,
+      #230443 93.75%,
       var(--gradient-end) 100%
     );
     background-repeat: no-repeat;
@@ -206,7 +237,8 @@ const { title, description, sections = [], preloadCodeFont } = Astro.props;
        which is also its markup order. */
     grid-template-areas:
       'toc'
-      'prose';
+      'prose'
+      'article-end';
     grid-template-columns: minmax(0, var(--prose-width));
     padding-inline: var(--column-side);
     row-gap: var(--space-40);
@@ -228,7 +260,9 @@ const { title, description, sections = [], preloadCodeFont } = Astro.props;
           var(--column-side) + var(--column-gap) + var(--toc-width)
         );
 
-        grid-template-areas: 'prose toc';
+        grid-template-areas:
+          'prose toc'
+          'article-end .';
         grid-template-columns:
           minmax(0, var(--prose-width))
           minmax(0, var(--toc-width));
@@ -239,6 +273,27 @@ const { title, description, sections = [], preloadCodeFont } = Astro.props;
 
   .prose {
     grid-area: prose;
+  }
+
+  .article-end {
+    grid-area: article-end;
+    /* The design's 150 below the prose, with the row gap. */
+    margin-block-start: var(--space-40);
+
+    @media (width >= 75rem) {
+      margin-block-start: calc(9.375rem - var(--space-40));
+    }
+  }
+
+  /* Ends the card in place of the grid's own bottom padding: 150 either side
+     in the design, less the 80 that padding already gives above. */
+  .panel-end {
+    padding-inline: var(--panel-inset);
+    padding-block: var(--space-40) var(--space-80);
+
+    @media (width >= 75rem) {
+      padding-block: calc(9.375rem - var(--space-80)) 9.375rem;
+    }
   }
 
   /*
@@ -253,17 +308,6 @@ const { title, description, sections = [], preloadCodeFont } = Astro.props;
     font-weight: 500;
     line-height: var(--leading-body);
     text-box: trim-both cap alphabetic;
-  }
-
-  .toc-heading {
-    color: var(--color-purple);
-    text-box: trim-both cap alphabetic;
-
-    /* Decorative, and this heading is the nav's accessible name, so the
-       slashes are drawn rather than written — as in prose.css's `// 01`. */
-    &::before {
-      content: '// ';
-    }
   }
 
   .toc-list {
